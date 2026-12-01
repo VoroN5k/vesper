@@ -86,6 +86,7 @@ export function TwoFactorSection() {
     useEffect(() => {
         api.get('/auth/2fa/status')
             .then(r => setEnabled(r.data.enabled))
+            .catch((e: unknown) => setError(getApiErrorMessage(e) ?? 'Помилка'))
             .finally(() => setLoading(false));
     }, []);
 
