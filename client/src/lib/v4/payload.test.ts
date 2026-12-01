@@ -146,4 +146,35 @@ describe('v4 payload', () => {
         expect(decodePayload(raw({ v: 1, t: 'text', body: 'x', fwd: { name: '' } })).ok).toBe(false);
         expect(decodePayload(raw({ v: 1, t: 'text', body: 'x', fwd: 'alice' })).ok).toBe(false);
     });
+
+    // Call records (Telegram-like "Outgoing call · 1:13"): sent by the caller's client after the call.
+    describe('call record', () => {
+        it('round-trips, with a duration only for an answered call', () => {
+            const samples: V4Payload[] = [
+                { v: 1, t: 'call', kind: 'audio', outcome: 'answered', dur: 73 },
+                { v: 1, t: 'call', kind: 'video', outcome: 'missed' },
+                { v: 1, t: 'call', kind: 'audio', outcome: 'declined' },
+                { v: 1, t: 'call', kind: 'audio', outcome: 'busy' },
+            ];
+            for (const p of samples) expect(decodePayload(encodePayload(p))).toEqual({ ok: true, payload: p });
+        });
+
+        it('rejects unknown kinds, outcomes and bad durations', () => {
+            const base = { v: 1, t: 'call', kind: 'audio', outcome: 'answered', dur: 5 };
+            for (const bad of [
+                { ...base, kind: 'screen' },
+                { ...base, outcome: 'hacked' },
+                { ...base, dur: -1 },
+                { ...base, dur: 1.5 },
+                { ...base, dur: 86_401 },
+                { ...base, dur: '5' },
+                { ...base, outcome: 'missed' },            // only an answered call has a duration
+            ]) expect(decodePayload(raw(bad)).ok).toBe(false);
+        });
+
+        it('drops unknown keys, ttl and a forwarded label', () => {
+            const r = decodePayload(raw({ v: 1, t: 'call', kind: 'audio', outcome: 'missed', ttl: 30, fwd: { name: 'a' }, x: 1 }));
+            expect(r).toEqual({ ok: true, payload: { v: 1, t: 'call', kind: 'audio', outcome: 'missed' } });
+        });
+    });
 });

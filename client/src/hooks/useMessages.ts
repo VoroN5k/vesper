@@ -8,7 +8,7 @@ import { getErrorName } from '@/src/lib/errors';
 import { newClientMsgId } from '@/src/lib/v4/binding';
 import { encodeChannelPayload, encodeChannelText } from '@/src/lib/v4/channelContent';
 import { expiryDeadline } from '@/src/lib/v4/expiry';
-import { UNSAFE_NAME_CHARS, type FilePayload, type Ttl, type V4Payload } from '@/src/lib/v4/payload';
+import { UNSAFE_NAME_CHARS, type FilePayload, type GifPayload, type StickerPayload, type Ttl, type V4Payload } from '@/src/lib/v4/payload';
 import { encryptAttachment, releaseAttachment, uploadAttachment } from '@/src/lib/attachments';
 import { baseMime, imageMeta, voiceFileName, voiceMeta } from '@/src/lib/attachmentMeta';
 import { compressImage } from '@/src/lib/compressImage';
@@ -585,7 +585,7 @@ export const useMessages = (
         if (!isChannel && !conv) return false;
         setUploadError(null);
 
-        let payload: V4Payload;
+        let payload: FilePayload | StickerPayload | GifPayload;
         let fileUrl: string | undefined;
         let localUrl: string | undefined;
         if (input.kind === 'sticker' || input.kind === 'gif') {

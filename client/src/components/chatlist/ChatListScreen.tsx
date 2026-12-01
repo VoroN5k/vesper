@@ -16,8 +16,9 @@ import { CreateGroupModal } from '@/src/components/chat/CreateGroupModal';
 import { CreateChannelModal } from '@/src/components/chat/CreateChannelModal';
 import { ConvRow } from './ConvRow';
 import { FolderChips } from './FolderChips';
-import { FloatingMenu, type MenuItem } from './ConvMenu';
+import { FloatingMenu, type MenuItem } from '@/src/components/ui/FloatingMenu';
 import { NewChatFab } from './NewChatFab';
+import { useToast } from '@/src/components/ui/Toast';
 
 export interface ChatListScreenProps {
     conversations: Conversation[];
@@ -53,6 +54,8 @@ export function ChatListScreen(props: ChatListScreenProps) {
         onOpen, onAdd, onUpdate, onSendFriendRequest, onRespondFriendRequest,
     } = props;
     const t = useTranslations('chatList');
+    const tToast = useTranslations('toast');
+    const toast = useToast();
     const slot = useHeaderSlot();
     const [folder, setFolder] = useState<Folder>('all');
     const [showArchived, setShowArchived] = useState(false);
@@ -78,9 +81,13 @@ export function ChatListScreen(props: ChatListScreenProps) {
 
     const openWith = async (targetUserId: number, targetUser?: { nickname: string; avatarUrl?: string | null; isOnline?: boolean }) => {
         if (currentUserId === undefined) return;
-        const { conv, created } = await openDirect({ targetUserId, targetUser, conversations, currentUserId, socket });
-        people.setQuery('');
-        if (created) added(conv); else onOpen(conv);
+        try {
+            const { conv, created } = await openDirect({ targetUserId, targetUser, conversations, currentUserId, socket });
+            people.setQuery('');
+            if (created) added(conv); else onOpen(conv);
+        } catch {
+            toast(tToast('open_chat_failed'));
+        }
     };
 
     const setPinned = async (conv: Conversation, isPinned: boolean) => {
@@ -119,15 +126,15 @@ export function ChatListScreen(props: ChatListScreenProps) {
     return (
         <div className="relative flex-1 min-h-0 flex flex-col" style={{ background: mobile ? 'var(--bg-surface)' : undefined }}>
             {/* Header */}
-            <div className="shrink-0 flex items-center gap-2 px-3 pt-3 pb-2" style={{ paddingTop: mobile ? 'max(12px, env(safe-area-inset-top))' : undefined }}>
+            <div className="shrink-0 flex items-center gap-2 px-3 pt-3 pb-2 md:pl-3 md:pr-4 md:pt-2 md:pb-3">
                 {slot}
                 {mobile && <h1 className="flex-1 text-center text-[18px] font-bold tracking-tight" style={{ color: 'var(--text-1)' }}>Vesper</h1>}
                 {!mobile && (
-                    <label className="flex-1 h-9 rounded-full flex items-center gap-2 px-3" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                        <Search size={15} style={{ color: 'var(--text-3)' }} aria-hidden="true" />
+                    <label className="flex-1 h-11 rounded-full flex items-center gap-3 pl-4 pr-3" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                        <Search size={20} style={{ color: 'var(--text-3)' }} aria-hidden="true" />
                         <input ref={searchRef} value={people.query} onChange={e => people.setQuery(e.target.value)}
                                placeholder={t('search')} aria-label={t('search')}
-                               className="flex-1 min-w-0 bg-transparent outline-none text-[14px]" style={{ color: 'var(--text-1)', caretColor: 'var(--accent)' }} />
+                               className="flex-1 min-w-0 bg-transparent outline-none text-[16px]" style={{ color: 'var(--text-1)', caretColor: 'var(--accent)' }} />
                         {people.query && (
                             <button type="button" aria-label={t('clear')} onClick={() => people.setQuery('')} className="cursor-pointer" style={{ color: 'var(--text-3)' }}>
                                 <X size={14} />

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { X, ZoomIn, ZoomOut, Check, Upload } from 'lucide-react';
 
@@ -9,6 +10,7 @@ interface AvatarCropModalProps {
 }
 
 export function AvatarCropModal({ onClose, onSave }: AvatarCropModalProps) {
+    const t = useTranslations('avatarCrop');
     const [imageSrc, setImageSrc]     = useState<string | null>(null);
     const [zoom,     setZoom]         = useState(1);
     const [offset,   setOffset]       = useState({ x: 0, y: 0 });
@@ -156,14 +158,17 @@ export function AvatarCropModal({ onClose, onSave }: AvatarCropModalProps) {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div role="dialog" aria-modal="true" aria-labelledby="avatar-crop-title"
+                 className="glass rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden"
+                 style={{ background: 'var(--bg-elevated)' }}>
 
                 {/* Header */}
-                <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-                    <h3 className="font-semibold text-slate-800">Оновити аватар</h3>
-                    <button onClick={onClose} className="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 cursor-pointer transition-colors">
-                        <X size={16} />
+                <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: '1px solid var(--border)' }}>
+                    <h3 id="avatar-crop-title" className="font-semibold text-[17px]" style={{ color: 'var(--text-1)' }}>{t('title')}</h3>
+                    <button onClick={onClose} aria-label={t('close')}
+                            className="p-1.5 rounded-full hover:bg-white/5 cursor-pointer transition-colors" style={{ color: 'var(--text-3)' }}>
+                        <X size={18} />
                     </button>
                 </div>
 
@@ -175,19 +180,20 @@ export function AvatarCropModal({ onClose, onSave }: AvatarCropModalProps) {
                             onClick={() => fileInputRef.current?.click()}
                             onDragOver={(e) => e.preventDefault()}
                             onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) handleFile(f); }}
-                            className="w-full h-48 border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-violet-400 hover:bg-violet-50 transition-all"
+                            className="w-full h-48 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center gap-3 cursor-pointer hover:bg-white/5 transition-all"
+                            style={{ borderColor: 'var(--border-md)' }}
                         >
-                            <Upload size={28} className="text-slate-300" />
-                            <p className="text-sm text-slate-400 text-center">
-                                Перетягніть фото або<br/>
-                                <span className="text-violet-500 font-medium">оберіть файл</span>
+                            <Upload size={28} style={{ color: 'var(--text-3)' }} />
+                            <p className="text-sm text-center" style={{ color: 'var(--text-2)' }}>
+                                {t('drop')}<br/>
+                                <span className="font-medium" style={{ color: 'var(--highlight)' }}>{t('choose')}</span>
                             </p>
-                            <p className="text-xs text-slate-300">JPEG, PNG, WebP · до 5 МБ</p>
+                            <p className="text-xs" style={{ color: 'var(--text-3)' }}>{t('formats')}</p>
                         </div>
                     ) : (
                         /* ── Crop canvas ── */
                         <>
-                            <p className="text-xs text-slate-400">Перетягуйте та масштабуйте фото</p>
+                            <p className="text-xs" style={{ color: 'var(--text-3)' }}>{t('hint')}</p>
 
                             <canvas
                                 ref={previewRef}
@@ -207,25 +213,26 @@ export function AvatarCropModal({ onClose, onSave }: AvatarCropModalProps) {
 
                             {/* Zoom slider */}
                             <div className="flex items-center gap-3 w-full px-2">
-                                <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.1))} className="text-slate-400 hover:text-violet-500 cursor-pointer transition-colors">
+                                <button onClick={() => setZoom((z) => Math.max(0.5, z - 0.1))} aria-label={t('zoom_out')} className="cursor-pointer hover:opacity-80" style={{ color: 'var(--text-2)' }}>
                                     <ZoomOut size={16} />
                                 </button>
                                 <input
                                     type="range" min="0.5" max="4" step="0.05"
                                     value={zoom}
                                     onChange={(e) => setZoom(parseFloat(e.target.value))}
+                                    aria-label={t('zoom')}
                                     className="flex-1 accent-violet-500"
                                 />
-                                <button onClick={() => setZoom((z) => Math.min(4, z + 0.1))} className="text-slate-400 hover:text-violet-500 cursor-pointer transition-colors">
+                                <button onClick={() => setZoom((z) => Math.min(4, z + 0.1))} aria-label={t('zoom_in')} className="cursor-pointer hover:opacity-80" style={{ color: 'var(--text-2)' }}>
                                     <ZoomIn size={16} />
                                 </button>
                             </div>
 
                             <button
                                 onClick={() => { setImageSrc(null); setZoom(1); setOffset({ x: 0, y: 0 }); }}
-                                className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
+                                className="text-xs cursor-pointer hover:underline" style={{ color: 'var(--text-3)' }}
                             >
-                                Обрати інше фото
+                                {t('other')}
                             </button>
                         </>
                     )}
@@ -239,13 +246,14 @@ export function AvatarCropModal({ onClose, onSave }: AvatarCropModalProps) {
                 {/* Footer */}
                 {imageSrc && (
                     <div className="px-5 pb-5 flex gap-2">
-                        <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 cursor-pointer transition-colors">
-                            Скасувати
+                        <button onClick={onClose} className="flex-1 py-2.5 rounded-full text-sm cursor-pointer hover:bg-white/5 transition-colors"
+                                style={{ color: 'var(--text-2)', border: '1px solid var(--border-md)' }}>
+                            {t('cancel')}
                         </button>
                         <button
                             onClick={handleSave}
                             disabled={saving}
-                            className="flex-1 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-600 text-white text-sm font-semibold cursor-pointer disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
+                            className="star-fill flex-1 py-2.5 rounded-full text-white text-sm font-semibold cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
                         >
                             {saving ? (
                                 <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
@@ -255,7 +263,7 @@ export function AvatarCropModal({ onClose, onSave }: AvatarCropModalProps) {
                             ) : (
                                 <Check size={15} />
                             )}
-                            Зберегти
+                            {t('save')}
                         </button>
                     </div>
                 )}

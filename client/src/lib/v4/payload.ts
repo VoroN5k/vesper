@@ -33,7 +33,17 @@ export interface FilePayload {
 /** `id` is the database sticker id (cuid); the image comes from GET /stickers/:id. */
 export interface StickerPayload { v: 1; t: 'sticker'; id: string; ttl?: Ttl; fwd?: Fwd }
 export interface GifPayload { v: 1; t: 'gif'; id: string; ttl?: Ttl; fwd?: Fwd }
-export type V4Payload = TextPayload | FilePayload | StickerPayload | GifPayload;
+/**
+ * A call record, sent by the caller's client after the call (Telegram-like "Outgoing call · 1:13").
+ * `dur` (whole seconds) only for an answered call. Never self-destructs and is never forwarded.
+ */
+export const CALL_OUTCOMES = ['answered', 'missed', 'declined', 'busy'] as const;
+export type CallOutcome = typeof CALL_OUTCOMES[number];
+export interface CallPayload {
+    v: 1; t: 'call'; kind: 'audio' | 'video'; outcome: CallOutcome; dur?: number;
+    ttl?: never; fwd?: never;
+}
+export type V4Payload = TextPayload | FilePayload | StickerPayload | GifPayload | CallPayload;
 
 export type PayloadError = 'malformed' | 'unsupported' | 'too_large';
 export type DecodeResult = { ok: true; payload: V4Payload } | { ok: false; error: PayloadError };
@@ -48,6 +58,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_DIMENSION = 100_000;
 const MAX_DURATION = 3600;
 const MAX_WAVEFORM = 128;
+const MAX_CALL_SECONDS = 86_400;
 const MEDIA_KEY_LEN = 44;
 const STORAGE_PATH = /^[0-9]{1,12}\/[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9]{1,10})?$/;
 const GIF_ID = /^[A-Za-z0-9]{1,32}$/;
@@ -136,6 +147,18 @@ function parseFile(o: Record<string, unknown>): FilePayload {
     return { ...out, ...optionsOf(o) };
 }
 
+function parseCall(o: Record<string, unknown>): CallPayload {
+    if (o.kind !== 'audio' && o.kind !== 'video') malformed();
+    const outcome = (CALL_OUTCOMES as readonly unknown[]).includes(o.outcome) ? o.outcome as CallOutcome : malformed();
+    const out: CallPayload = { v: 1, t: 'call', kind: o.kind as 'audio' | 'video', outcome };
+    if (o.dur !== undefined) {
+        if (outcome !== 'answered') malformed();
+        out.dur = boundedNumber(o.dur, MAX_CALL_SECONDS, true);
+    }
+    // No ttl and no forwarded label: a call record is neither.
+    return out;
+}
+
 function parse(o: Record<string, unknown>): V4Payload {
     if (o.v !== 1) throw new Reject('unsupported');
     switch (o.t) {
@@ -151,6 +174,8 @@ function parse(o: Record<string, unknown>): V4Payload {
             const id = typeof o.id === 'string' && GIF_ID.test(o.id) ? o.id : malformed();
             return { v: 1, t: 'gif', id, ...optionsOf(o) };
         }
+        case 'call':
+            return parseCall(o);
         default:
             throw new Reject('unsupported');
     }

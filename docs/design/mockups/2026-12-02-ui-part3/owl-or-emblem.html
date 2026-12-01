@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Сова всередині: три шляхи</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --mono: "JetBrains Mono", monospace; --head: "Unbounded", sans-serif; --body: "Onest", sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #08070b; color: #f1edf9; font-family: var(--body); padding: 40px 32px 80px; }
+  .top { max-width: 1240px; margin: 0 auto 34px; }
+  .top h1 { font: 500 30px/1.2 var(--head); letter-spacing: -.02em; }
+  .top p { color: #948ca8; margin-top: 10px; font-size: 16px; max-width: 760px; line-height: 1.5; }
+  .grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .opt { border: 1px solid #ffffff14; border-radius: 10px; padding: 20px; background: #0d0b12; cursor: pointer; transition: border-color .2s; }
+  .opt.selected { border-color: #ffb86b; box-shadow: 0 0 0 1px #ffb86b; }
+  .opt h2 { font: 500 17px var(--head); margin-bottom: 6px; }
+  .opt .d { font-size: 14px; color: #948ca8; line-height: 1.5; min-height: 64px; margin-bottom: 18px; }
+  .lbl { font: 600 11px var(--mono); letter-spacing: .14em; color: #ffb86b; text-transform: uppercase; margin-bottom: 8px; }
+
+  .phone { width: 100%; max-width: 330px; margin: 0 auto; height: 610px; border-radius: 34px; border: 1px solid #ffffff22; overflow: hidden; position: relative;
+           padding: 54px 22px 26px; display: flex; flex-direction: column; }
+  .phone h3 { font: 500 21px/1.25 var(--head); letter-spacing: -.02em; margin: 18px 0 10px; text-align: center; }
+  .phone p { font-size: 14px; line-height: 1.55; color: #b9b2c9; text-align: center; }
+  .code { margin: 22px 0 12px; font: 600 16px/1.7 var(--mono); letter-spacing: .06em; text-align: center; padding: 14px 10px; border-radius: 14px; }
+  .row { display: flex; gap: 8px; }
+  .row span { flex: 1; text-align: center; padding: 10px 0; border-radius: 999px; font-size: 13px; border: 1px solid #ffffff26; color: #cfc8dd; }
+  .main { margin-top: auto; text-align: center; padding: 14px 0; border-radius: 999px; font-weight: 600; font-size: 15px; }
+  .ill { display: grid; place-items: center; height: 150px; }
+
+  /* A: dusk + round owl */
+  .A { background: radial-gradient(120% 70% at 50% 0%, #3a2466, #1a1233 60%, #0d0a1c); }
+  .A .code { background: #ffffff0d; border: 1px solid #ffffff1c; }
+  .A .main { background: linear-gradient(135deg, #ffb86b, #ff7aa8); color: #2a1328; }
+  .bob { animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px) } }
+
+  /* B: landing style, no mascot */
+  .B { background: #0b0910; background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px); background-size: 28px 28px; }
+  .B .step { font: 600 11px var(--mono); letter-spacing: .14em; color: #948ca8; text-align: center; }
+  .B .step::before { content: "✦ "; color: #ffb86b; }
+  .B .code { background: #0b0910; border: 1px solid #ddd3f733; border-radius: 6px; color: #ddd3f7; }
+  .B .main { background: #f1edf9; color: #0b0910; }
+
+  /* C: dusk + geometric owl that comes from the emblem */
+  .C { background: radial-gradient(120% 70% at 50% 0%, #2e1f52, #16102a 60%, #0b0915); }
+  .C .code { background: #ffffff0b; border: 1px solid #ddd3f72b; }
+  .C .main { background: linear-gradient(135deg, #ffb86b, #ff7aa8); color: #2a1328; }
+
+  .poses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+  .pose { text-align: center; font-size: 11px; color: #948ca8; }
+  .pose .box { height: 74px; border-radius: 10px; border: 1px solid #ffffff12; display: grid; place-items: center; margin-bottom: 6px; background: #ffffff05; }
+  .blink .lid { animation: blink 4.5s infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(0) } 95% { transform: scaleY(1) } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="ob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d3fd8"/></linearGradient>
+    <linearGradient id="obb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde3c4"/><stop offset="1" stop-color="#ffb86b"/></linearGradient>
+  </defs>
+  <!-- emblem (user's file) -->
+  <symbol id="em" viewBox="803 176 570 463">
+    <path fill="#e0d5fa" d="M817,190L991,317 1013,363 1067,400 1088,451 1109,400 1163,363 1185,317 1359,190 1336,312 1204,379 1186,392 1314,346 1282,415 1161,434 1221,448 1176,483 1132,460 1150,506 1111,570 1088,625 1065,570 1026,506 1044,460 1000,483 955,448 1015,434 894,415 862,346 990,392 972,379 840,312Z"/>
+    <path fill="#e0d5fa" fill-rule="evenodd" d="M1014,282L1041,298 1088,312 1135,298 1162,282 1145,323 1150,338 1147,349 1135,361 1111,375 1088,408 1065,375 1041,361 1029,349 1026,338 1031,323ZM1038,330L1078,354 1085,382 1071,369 1066,362 1050,356ZM1138,330L1098,354 1091,382 1105,369 1110,362 1126,356Z"/>
+    <path fill="#ffb84d" d="M1088,380L1097,388 1088,413 1079,388Z"/>
+  </symbol>
+  <!-- geometric owl head poses, taken from the emblem's head -->
+  <symbol id="gh-open" viewBox="1000 268 176 156">
+    <path fill="#e0d5fa" fill-rule="evenodd" d="M1014,282L1041,298 1088,312 1135,298 1162,282 1145,323 1150,338 1147,349 1135,361 1111,375 1088,408 1065,375 1041,361 1029,349 1026,338 1031,323ZM1038,330L1078,354 1085,382 1071,369 1066,362 1050,356ZM1138,330L1098,354 1091,382 1105,369 1110,362 1126,356Z"/>
+    <path fill="#ffb86b" d="M1052,344L1074,357 1068,362Z"/><path fill="#ffb86b" d="M1124,344L1102,357 1108,362Z"/>
+    <path fill="#ffb84d" d="M1088,380L1097,388 1088,413 1079,388Z"/>
+  </symbol>
+  <symbol id="gh-solid" viewBox="1000 268 176 156">
+    <path fill="#e0d5fa" d="M1014,282L1041,298 1088,312 1135,298 1162,282 1145,323 1150,338 1147,349 1135,361 1111,375 1088,408 1065,375 1041,361 1029,349 1026,338 1031,323Z"/>
+    <path fill="#ffb84d" d="M1088,380L1097,388 1088,413 1079,388Z"/>
+  </symbol>
+</svg>
+
+<div class="top">
+  <div class="lbl">Сова всередині застосунку</div>
+  <h1>Той самий екран — три шляхи.</h1>
+  <p>Екран «код відновлення» одразу після реєстрації, а під ним — як той самий персонаж виглядатиме в інших місцях (порожньо, завантаження, помилка). Клікни варіант, який ближчий.</p>
+</div>
+
+<div class="grid">
+
+  <!-- A -->
+  <div class="opt" data-choice="a" onclick="pick(this)">
+    <h2>A · Дві сови</h2>
+    <div class="d">Як домовлялись: ззовні емблема, всередині кругла мила сова. Найтепліше, але це два різні персонажі.</div>
+    <div class="phone A">
+      <div class="ill"><svg class="bob" width="120" height="120" viewBox="0 0 120 120">
+        <path d="M26 44 L30 18 L46 32 Q60 26 74 32 L90 18 L94 44 Q104 80 82 100 Q60 114 38 100 Q16 80 26 44 Z" fill="url(#ob)"/>
+        <ellipse cx="60" cy="86" rx="20" ry="18" fill="url(#obb)" opacity=".9"/>
+        <circle cx="44" cy="54" r="15" fill="#fff"/><circle cx="76" cy="54" r="15" fill="#fff"/>
+        <circle cx="46" cy="55" r="7" fill="#1a1233"/><circle cx="48" cy="52" r="2.2" fill="#fff"/>
+        <circle cx="74" cy="55" r="7" fill="#1a1233"/><circle cx="76" cy="52" r="2.2" fill="#fff"/>
+        <path d="M56 66 L60 73 L64 66 Z" fill="#ffb86b"/>
+        <ellipse cx="34" cy="68" rx="5" ry="3" fill="#ff7aa8" opacity=".55"/><ellipse cx="86" cy="68" rx="5" ry="3" fill="#ff7aa8" opacity=".55"/>
+        <rect x="47" y="80" width="26" height="20" rx="5" fill="#ffcf7a"/><path d="M53 80 v-5 a7 7 0 0 1 14 0 v5" stroke="#ffcf7a" stroke-width="3" fill="none"/>
+      </svg></div>
+      <h3>Ось твій код відновлення</h3>
+      <p>Загубиш телефон — цей код поверне всі чати на новий. Збережи його надійно: ми його не знаємо й нагадати не зможемо.</p>
+      <div class="code">K7QF 2M9X HB4T<br>W8ZD 5RNC Q3JA</div>
+      <div class="row"><span>Скопіювати</span><span>Завантажити</span></div>
+      <div class="main">Я зберіг код</div>
+    </div>
+    <div class="poses">
+      <div class="pose"><div class="box"><svg width="52" height="52" viewBox="0 0 120 120"><path d="M26 44 L30 18 L46 32 Q60 26 74 32 L90 18 L94 44 Q104 80 82 100 Q60 114 38 100 Q16 80 26 44 Z" fill="url(#ob)"/><path d="M34 56 q10 6 20 0 M66 56 q10 6 20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 66 L60 73 L64 66 Z" fill="#ffb86b"/></svg></div>порожньо</div>
+      <div class="pose"><div class="box"><svg width="52" height="52" viewBox="0 0 120 120"><path d="M26 44 L30 18 L46 32 Q60 26 74 32 L90 18 L94 44 Q104 80 82 100 Q60 114 38 100 Q16 80 26 44 Z" fill="url(#ob)"/><circle cx="44" cy="54" r="15" fill="#fff"/><circle cx="76" cy="54" r="15" fill="#fff"/><circle cx="46" cy="55" r="7" fill="#1a1233"/><circle cx="74" cy="55" r="7" fill="#1a1233"/><path d="M56 66 L60 73 L64 66 Z" fill="#ffb86b"/></svg></div>завантаження</div>
+      <div class="pose"><div class="box"><svg width="52" height="52" viewBox="0 0 120 120"><path d="M26 44 L30 18 L46 32 Q60 26 74 32 L90 18 L94 44 Q104 80 82 100 Q60 114 38 100 Q16 80 26 44 Z" fill="url(#ob)"/><circle cx="44" cy="56" r="13" fill="#fff"/><circle cx="76" cy="56" r="13" fill="#fff"/><circle cx="44" cy="60" r="6" fill="#1a1233"/><circle cx="76" cy="60" r="6" fill="#1a1233"/><path d="M32 40 l18 6 M88 40 l-18 6" stroke="#2b1c55" stroke-width="4" stroke-linecap="round"/><path d="M56 70 L60 76 L64 70 Z" fill="#ffb86b"/></svg></div>помилка</div>
+      <div class="pose"><div class="box"><svg width="52" height="52" viewBox="0 0 120 120"><path d="M26 44 L30 18 L46 32 Q60 26 74 32 L90 18 L94 44 Q104 80 82 100 Q60 114 38 100 Q16 80 26 44 Z" fill="url(#ob)"/><path d="M34 58 q10 -10 20 0 M66 58 q10 -10 20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="68" rx="5" ry="3" fill="#ff7aa8" opacity=".7"/><ellipse cx="86" cy="68" rx="5" ry="3" fill="#ff7aa8" opacity=".7"/><path d="M56 66 L60 73 L64 66 Z" fill="#ffb86b"/></svg></div>готово</div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="opt" data-choice="b" onclick="pick(this)">
+    <h2>B · Без маскота</h2>
+    <div class="d">Сова тільки як емблема. Всередині — той самий строгий стиль, що й лендінг: сітка, моно-підписи, світла головна кнопка. Найдоросліше, але без тепла.</div>
+    <div class="phone B">
+      <div class="step">Крок 2 з 3</div>
+      <div class="ill"><svg width="120" height="98"><use href="#em"/></svg></div>
+      <h3>Ось твій код відновлення</h3>
+      <p>Загубиш телефон — цей код поверне всі чати на новий. Збережи його надійно: ми його не знаємо й нагадати не зможемо.</p>
+      <div class="code">K7QF 2M9X HB4T<br>W8ZD 5RNC Q3JA</div>
+      <div class="row"><span>Скопіювати</span><span>Завантажити</span></div>
+      <div class="main">Я зберіг код</div>
+    </div>
+    <div class="poses">
+      <div class="pose"><div class="box"><svg width="46" height="38" style="opacity:.35"><use href="#em"/></svg></div>порожньо</div>
+      <div class="pose"><div class="box" style="font:600 11px var(--mono);color:#ddd3f7">▮▮▮▯▯</div>завантаження</div>
+      <div class="pose"><div class="box" style="font:600 11px var(--mono);color:#ff7aa8">ERR</div>помилка</div>
+      <div class="pose"><div class="box" style="font:600 18px var(--mono);color:#7ee2a8">✓</div>готово</div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="opt" data-choice="c" onclick="pick(this)">
+    <h2>C · Емблема оживає</h2>
+    <div class="d">Одна сова на все. Всередині — голова з емблеми, тим самим гострим стилем, але з емоціями через очі: моргає, спить, радіє. Тепла, але того ж роду, що й емблема.</div>
+    <div class="phone C">
+      <div class="ill"><svg class="bob" width="130" height="116" style="overflow:visible">
+        <use href="#gh-open" width="130" height="116"/>
+      </svg></div>
+      <h3>Ось твій код відновлення</h3>
+      <p>Загубиш телефон — цей код поверне всі чати на новий. Збережи його надійно: ми його не знаємо й нагадати не зможемо.</p>
+      <div class="code">K7QF 2M9X HB4T<br>W8ZD 5RNC Q3JA</div>
+      <div class="row"><span>Скопіювати</span><span>Завантажити</span></div>
+      <div class="main">Я зберіг код</div>
+    </div>
+    <div class="poses">
+      <div class="pose"><div class="box"><svg width="56" height="50" viewBox="1000 268 176 156">
+        <use href="#gh-solid" x="1000" y="268" width="176" height="156"/>
+        <path d="M1044,346 L1076,358 M1132,346 L1100,358" stroke="#1a1233" stroke-width="7" stroke-linecap="round"/>
+        <text x="1150" y="300" fill="#ffb86b" font-size="26" font-family="monospace">z</text></svg></div>порожньо</div>
+      <div class="pose"><div class="box"><svg class="bob" width="56" height="50"><use href="#gh-open" width="56" height="50"/></svg></div>завантаження</div>
+      <div class="pose"><div class="box"><svg width="56" height="50" viewBox="1000 268 176 156">
+        <use href="#gh-solid" x="1000" y="268" width="176" height="156"/>
+        <path d="M1046,340 L1074,352 1060,362Z M1130,340 L1102,352 1116,362Z" fill="#1a1233"/>
+        <path d="M1040,326 L1072,338 M1136,326 L1104,338" stroke="#1a1233" stroke-width="6" stroke-linecap="round"/></svg></div>помилка</div>
+      <div class="pose"><div class="box"><svg width="56" height="50" viewBox="1000 268 176 156">
+        <use href="#gh-solid" x="1000" y="268" width="176" height="156"/>
+        <path d="M1046,356 L1060,342 1074,356 M1102,356 L1116,342 1130,356" stroke="#1a1233" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>готово</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function pick(el) { document.querySelectorAll('.opt').forEach(o => o.classList.toggle('selected', o === el)); if (window.toggleSelect) toggleSelect(el); }
+</script>
+</body>
+</html>

@@ -76,6 +76,8 @@ describe('message view', () => {
         expect(previewText({ ok: true, payload: { v: 1, t: 'file', path: '1/a.pdf', name: 'a.pdf', mime: 'application/pdf', size: 1, key: key44 } })).toBe('📎 a.pdf');
         expect(previewText({ ok: true, payload: { v: 1, t: 'sticker', id: 'ckx1a2b3c4d5e6f7g8h9i0j1' } })).toBe('🩷 Sticker');
         expect(previewText({ ok: true, payload: { v: 1, t: 'gif', id: 'x' } })).toBe('🎞 GIF');
+        expect(previewText({ ok: true, payload: { v: 1, t: 'call', kind: 'audio', outcome: 'answered', dur: 5 } })).toBe('📞 Call');
+        expect(previewText({ ok: true, payload: { v: 1, t: 'call', kind: 'video', outcome: 'missed' } })).toBe('📞 Missed video call');
         expect(previewText({ ok: false, reason: 'no_key' })).toBeNull();
         expect(previewText({ ok: true, payload: { v: 1, t: 'file', path: '1/v', name: 'voice.webm', mime: 'audio/webm', size: 1, key: key44, meta: { duration: 3 } } })).toBe('🎤 Voice message');
     });

@@ -5,13 +5,24 @@ import type { ConversationType, Message } from '@/src/types/conversation.types';
 import { attachmentMatches } from '../attachments';
 import { decodeChannelContent, decodeChannelPayload } from './channelContent';
 import type { ServerMessage, Shown } from './messenger';
-import type { V4Payload } from './payload';
+import type { CallPayload, V4Payload } from './payload';
 
 const PREVIEW_MAX = 120;
 
 /** The text of a text payload; null for attachments. */
 export function payloadText(p: V4Payload): string | null {
     return p.t === 'text' ? p.body : null;
+}
+
+/** A short English label of a call record (previews; the chat row has its own translated one). */
+function callLabel(p: CallPayload): string {
+    const what = p.kind === 'video' ? 'video call' : 'call';
+    switch (p.outcome) {
+        case 'answered': return `📞 ${what[0].toUpperCase()}${what.slice(1)}`;
+        case 'missed':   return `📞 Missed ${what}`;
+        case 'declined': return `📞 Declined ${what}`;
+        case 'busy':     return `📞 Busy`;
+    }
 }
 
 /** Sidebar / reply / search preview of a decrypted message, or null when unreadable. */
@@ -25,6 +36,7 @@ export function previewText(shown: Shown): string | null {
             return `📎 ${p.name}`.slice(0, PREVIEW_MAX);
         case 'sticker': return '🩷 Sticker';
         case 'gif': return '🎞 GIF';
+        case 'call': return callLabel(p);
     }
 }
 

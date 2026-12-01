@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { BodyPortal } from '@/src/components/ui/BodyPortal';
 import { Laptop, Loader2, LogOut, ShieldPlus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useAccount, type DeviceInfo } from '@/src/hooks/useAccount';
@@ -117,8 +118,10 @@ export function DevicesList() {
             </div>
             <p className="px-4 pt-1.5 text-[12px] text-gray-400 dark:text-white/30">{t('forget_hint')}</p>
             {approving && (
-                <ApproveDeviceDialog onApprove={account.approveDevice} listPending={account.listPendingApprovals}
-                                     onClose={() => setApproving(false)} />
+                <BodyPortal>
+                    <ApproveDeviceDialog onApprove={account.approveDevice} listPending={account.listPendingApprovals}
+                                         onClose={() => setApproving(false)} />
+                </BodyPortal>
             )}
         </div>
     );

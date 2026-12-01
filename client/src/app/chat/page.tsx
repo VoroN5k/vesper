@@ -20,9 +20,12 @@ import { Bell, X } from 'lucide-react';
 import { useTranslations }         from 'next-intl';
 import { ContactsScreen }          from '@/src/components/contacts/ContactsScreen';
 import { openDirect }              from '@/src/lib/ui/openDirect';
+import { useToast }                from '@/src/components/ui/Toast';
 import ChatArea                   from '@/src/components/chat/ChatArea';
 import { Conversation }           from '@/src/types/conversation.types';
 import { useWebRTC }              from '@/src/hooks/useWebRTC';
+import { useCallRecordSender }    from '@/src/hooks/useCallRecordSender';
+import { useMessaging }           from '@/src/hooks/useMessaging';
 import { IncomingCallModal }      from '@/src/components/call/IncomingCallModal';
 import { ActiveCallOverlay }      from '@/src/components/call/ActiveCallOverlay';
 import { useAccount }             from '@/src/hooks/useAccount';
@@ -36,6 +39,7 @@ export default function ChatPage() {
     const { user, logout, _hasHydrated } = useAuthStore();
     const socket = useSocket();
     const account = useAccount();
+    const toast = useToast();
 
     const { nav, push, replace, back, instant } = useNavState();
     const isDesktop = useIsDesktop();
@@ -106,12 +110,14 @@ export default function ChatPage() {
         respondToRequest, removeFriend, sendRequest,
     } = useFriends(socket);
 
+    // The caller writes a record of each call into its chat ("Outgoing call · 1:13").
+    const sendCallRecord = useCallRecordSender(socket, useMessaging(), conversations);
     const {
         callState, localStream, remoteStream,
         isMuted, isCameraOff, isScreenSharing, remoteScreenSharing,
         startCall, acceptCall, rejectCall, endCall,
         toggleMute, toggleCamera, toggleScreenShare,
-    } = useWebRTC(socket, user?.id);
+    } = useWebRTC(socket, user?.id, sendCallRecord);
 
     const { isSupported, permission, requestPermission } = usePushNotifications(!!user);
 
@@ -155,9 +161,13 @@ export default function ChatPage() {
 
     const openChatWith = async (userId: number, target: { nickname: string; avatarUrl?: string | null; isOnline?: boolean }) => {
         if (!user) return;
-        const { conv, created } = await openDirect({ targetUserId: userId, targetUser: target, conversations, currentUserId: user.id, socket });
-        if (created) addConversation(conv);
-        handleSelectConversation(conv);
+        try {
+            const { conv, created } = await openDirect({ targetUserId: userId, targetUser: target, conversations, currentUserId: user.id, socket });
+            if (created) addConversation(conv);
+            handleSelectConversation(conv);
+        } catch {
+            toast(t('toast.open_chat_failed'));
+        }
     };
 
     if (!isLoaded) return null;
@@ -175,8 +185,11 @@ export default function ChatPage() {
         );
     }
 
+    // Fixed to the screen, not 100dvh. The top inset is 0 with the 'black' status bar (layout.tsx) and
+    // kept for browsers that draw under it; the bottom safe area is handled by the tab bar and the input.
     return (
-        <div className="flex flex-col overflow-hidden selection:bg-violet-500/30" style={{ height: '100dvh', color: 'var(--text-1)', background: 'var(--bg-base)' }}>
+        <div className="fixed inset-0 flex flex-col overflow-hidden selection:bg-violet-500/30"
+             style={{ paddingTop: 'env(safe-area-inset-top, 0px)', color: 'var(--text-1)', background: 'var(--bg-base)' }}>
 
             {serverWaking && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050505]/80 backdrop-blur-sm">
@@ -266,6 +279,7 @@ export default function ChatPage() {
                             onMarkRead={(id) => markConversationRead(id)}
                             onStartCall={startCall}
                             onBack={back}
+                            unreadOthers={totalUnread - (conv.unreadCount ?? 0)}
                         />
                     )}
                     renderEmptyChat={() => (

@@ -45,9 +45,9 @@ function PanelMenu({ tab, pendingRequestsCount, onSelectTab }: PanelMenuProps) {
     return (
         <div ref={ref} className="relative shrink-0">
             <button type="button" onClick={() => setOpen(o => !o)} aria-label={t('menu')} aria-expanded={open}
-                    className="relative w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-white/10"
-                    style={{ color: 'var(--text-2)', background: 'rgba(255,255,255,0.06)' }}>
-                <Menu size={17} />
+                    className="relative w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-white/10"
+                    style={{ color: 'var(--text-2)' }}>
+                <Menu size={22} />
                 {pendingRequestsCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full star-fill" />}
             </button>
             <AnimatePresence>
@@ -89,7 +89,7 @@ export function DesktopPanel({ tab, pendingRequestsCount, onSelectTab, children 
     const drag = useRef<{ startX: number; startW: number } | null>(null);
 
     return (
-        <aside className="relative shrink-0 z-20 flex flex-col rounded-2xl overflow-hidden"
+        <aside className="relative shrink-0 z-20 flex flex-col rounded-[20px] overflow-hidden"
                style={{ width, background: 'var(--panel-bg)', border: '1px solid var(--border)' }}>
             <HeaderSlotContext.Provider value={<PanelMenu tab={tab} pendingRequestsCount={pendingRequestsCount} onSelectTab={onSelectTab} />}>
                 <div className="flex-1 min-h-0 flex flex-col">{children}</div>

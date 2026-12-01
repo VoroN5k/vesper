@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAuthStore } from '@/src/store/useAuthStore';
 import api from '@/src/lib/axios';
-import { jwtDecode } from 'jwt-decode';
-import { AuthResponse, JwtPayload, LoginResponse, User } from '@/src/types/auth.types';
+import { AuthResponse, LoginResponse } from '@/src/types/auth.types';
+import { userFromToken } from '@/src/lib/userFromToken';
 import Link from 'next/link';
 import { getApiErrorMessage, getHttpStatus } from '@/src/lib/errors';
 import { TwoFactorVerifyModal } from '@/src/components/auth/TwoFactorVerifyModal';
@@ -145,12 +145,7 @@ export default function LoginPage() {
     const [mfaToken, setMfaToken] = useState<string | null>(null);
 
     const completeLogin = (token: string) => {
-        const decoded = jwtDecode<JwtPayload>(token);
-        const user: User = {
-            id: decoded.sub, nickname: decoded.nickname,
-            email: decoded.email, role: decoded.role, avatarUrl: decoded.avatarUrl,
-        };
-        setAuth(user, token);
+        setAuth(userFromToken(token), token);
         sessionStorage.setItem('freshLogin', 'true');
         window.location.assign('/chat');
     };

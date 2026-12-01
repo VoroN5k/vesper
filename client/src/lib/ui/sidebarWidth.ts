@@ -1,9 +1,12 @@
 // Width of the desktop floating chat panel, resizable by dragging and remembered per device.
 
-export const SIDEBAR_MIN = 260;
-export const SIDEBAR_MAX = 420;
-export const SIDEBAR_DEFAULT = 300;
-export const SIDEBAR_KEY = 'vesper-sidebar-width';
+// Telegram Web's chat column is about 360 px; narrower crowded the settings headers and rows.
+export const SIDEBAR_MIN = 300;
+export const SIDEBAR_MAX = 480;
+export const SIDEBAR_DEFAULT = 360;
+// v2: widths saved under the first key came from the 300 px era (often just a click on the
+// handle); a new key gives everyone the 360 px default once.
+export const SIDEBAR_KEY = 'vesper-sidebar-width-v2';
 
 export function clampSidebarWidth(px: unknown): number {
     if (typeof px !== 'number' || !Number.isFinite(px)) return SIDEBAR_DEFAULT;

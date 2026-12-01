@@ -36,7 +36,7 @@ function serverAnswer(socket: Socket, clientMsgId: string): Promise<boolean> {
 export function useForward(messenger: Messenger | null, socket: Socket | null) {
     const forward = useCallback(async (msg: Message, target: Conversation): Promise<boolean> => {
         const original = msg._payload;
-        if (!original || original.ttl !== undefined || msg.deletedAt || !socket?.connected) return false;
+        if (!original || original.t === 'call' || original.ttl !== undefined || msg.deletedAt || !socket?.connected) return false;
         const payload = forwardPayload(original, msg.sender?.nickname ?? '');
         const fileUrl = payload.t === 'file' && msg.fileUrl ? msg.fileUrl : undefined;
         if (payload.t === 'file' && !fileUrl) return false;

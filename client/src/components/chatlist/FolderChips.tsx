@@ -13,13 +13,13 @@ interface FolderChipsProps {
 export function FolderChips({ folder, counts, onSelect }: FolderChipsProps) {
     const t = useTranslations('chatList.folders');
     return (
-        <div role="tablist" aria-label={t('label')} className="flex gap-1.5 px-3 pb-2 overflow-x-auto no-scrollbar">
+        <div role="tablist" aria-label={t('label')} data-swipe-ignore className="flex gap-1.5 px-3 pb-2 overflow-x-auto no-scrollbar md:mx-2 md:mb-2 md:p-[3px] md:gap-0 md:rounded-full md:bg-black/20">
             {FOLDERS.map(f => {
                 const active = f === folder;
                 return (
                     <button key={f} type="button" role="tab" aria-selected={active} onClick={() => onSelect(f)}
-                            className="relative shrink-0 h-7 px-3 rounded-full text-[13px] font-medium cursor-pointer"
-                            style={{ color: active ? '#fff' : 'var(--text-2)', background: active ? undefined : 'rgba(255,255,255,0.06)' }}>
+                            className={`relative shrink-0 h-7 px-3 rounded-full text-[13px] font-medium cursor-pointer md:flex-1 md:h-10 md:px-2 md:text-[15px] md:bg-transparent ${active ? '' : 'bg-white/[0.06]'}`}
+                            style={{ color: active ? '#fff' : 'var(--text-2)' }}>
                         {active && (
                             <motion.span layoutId="folder-active" className="absolute inset-0 rounded-full"
                                          style={{ background: 'var(--bubble-mine)' }}

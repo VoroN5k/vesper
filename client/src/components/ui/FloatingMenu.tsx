@@ -16,12 +16,14 @@ interface FloatingMenuProps {
     at: { clientX: number; clientY: number };
     items: MenuItem[];
     onClose: () => void;
+    /** Shown above the items, e.g. the quick reactions of the message menu. */
+    header?: ReactNode;
 }
 
 const MARGIN = 8;
 
 /** Glass context menu opened at a press point and kept inside the viewport. */
-export function FloatingMenu({ at, items, onClose }: FloatingMenuProps) {
+export function FloatingMenu({ at, items, onClose, header }: FloatingMenuProps) {
     const ref = useRef<HTMLDivElement>(null);
     const [pos, setPos] = useState<{ left: number; top: number; origin: string }>({ left: at.clientX, top: at.clientY, origin: 'top left' });
 
@@ -31,8 +33,9 @@ export function FloatingMenu({ at, items, onClose }: FloatingMenuProps) {
         const { width, height } = el.getBoundingClientRect();
         const flipX = at.clientX + width + MARGIN > window.innerWidth;
         const flipY = at.clientY + height + MARGIN > window.innerHeight;
-        const left = Math.max(MARGIN, flipX ? at.clientX - width : at.clientX);
-        const top = Math.max(MARGIN, flipY ? at.clientY - height : at.clientY);
+        const clamp = (v: number, size: number, max: number) => Math.max(MARGIN, Math.min(v, max - size - MARGIN));
+        const left = clamp(flipX ? at.clientX - width : at.clientX, width, window.innerWidth);
+        const top = clamp(flipY ? at.clientY - height : at.clientY, height, window.innerHeight);
         setPos({ left, top, origin: `${flipY ? 'bottom' : 'top'} ${flipX ? 'right' : 'left'}` });
     }, [at.clientX, at.clientY]);
 
@@ -62,8 +65,9 @@ export function FloatingMenu({ at, items, onClose }: FloatingMenuProps) {
         <motion.div ref={ref} role="menu"
                     initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
                     transition={{ type: 'spring', stiffness: 520, damping: 34 }}
-                    className="glass fixed z-[60] min-w-[200px] rounded-2xl py-1.5 shadow-2xl"
+                    className="glass no-callout fixed z-[60] min-w-[200px] rounded-2xl py-1.5 shadow-2xl"
                     style={{ left: pos.left, top: pos.top, transformOrigin: pos.origin, background: 'var(--bg-elevated)' }}>
+            {header}
             {items.map(item => (
                 <button key={item.id} type="button" role="menuitem"
                         onClick={() => { item.onSelect(); onClose(); }}

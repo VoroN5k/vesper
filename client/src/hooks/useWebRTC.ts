@@ -1,6 +1,8 @@
 import type { Socket } from 'socket.io-client';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { getErrorMessage, getErrorName } from '@/src/lib/errors';
+import { callRecordFor, type CallEnd } from '@/src/lib/calls/callRecord';
+import type { CallPayload } from '@/src/lib/v4/payload';
 
 /** Older Safari exposes AudioContext only under a vendor prefix. */
 type WindowWithWebkitAudio = Window & { webkitAudioContext?: typeof AudioContext };
@@ -80,7 +82,10 @@ function createRingtone() {
     };
 }
 
-export const useWebRTC = (socket: Socket | null, currentUserId: number | undefined) => {
+/** Receives the record of an outgoing call when it ends, to be sent into its chat (E2E, like a message). */
+export type CallLogSink = (conversationId: number, record: CallPayload) => void;
+
+export const useWebRTC = (socket: Socket | null, currentUserId: number | undefined, onCallLog?: CallLogSink) => {
     const [callState,      setCallState]      = useState<CallState>({ status: 'idle' });
     const [localStream,    setLocalStream]    = useState<MediaStream | null>(null);
     const [remoteStream,   setRemoteStream]   = useState<MediaStream | null>(null);
@@ -97,6 +102,19 @@ export const useWebRTC = (socket: Socket | null, currentUserId: number | undefin
     const ringTimeoutRef     = useRef<ReturnType<typeof setTimeout> | null>(null);
     const startingCallRef    = useRef(false);
     const ringtone           = useRef(createRingtone());
+    // The call this device placed (only the caller writes the record) and when its media connected.
+    const outgoingRef        = useRef<{ conversationId: number; kind: CallType } | null>(null);
+    const connectedAtRef     = useRef<number | null>(null);
+    const onCallLogRef       = useRef(onCallLog);
+    useEffect(() => { onCallLogRef.current = onCallLog; }, [onCallLog]);
+    /** Writes the record of this device's outgoing call once, when it ends. */
+    const recordOutgoing = useCallback((end: CallEnd) => {
+        const out = outgoingRef.current;
+        outgoingRef.current = null;
+        const connectedAt = connectedAtRef.current;
+        connectedAtRef.current = null;
+        if (out) onCallLogRef.current?.(out.conversationId, callRecordFor(end, out.kind, connectedAt, Date.now()));
+    }, []);
     const iceCandidateBuffer = useRef<RTCIceCandidateInit[]>([]);
     const remoteDescSet      = useRef(false);
 
@@ -165,6 +183,7 @@ export const useWebRTC = (socket: Socket | null, currentUserId: number | undefin
         pc.oniceconnectionstatechange = () => {
             const s = pc.iceConnectionState;
             if (s === 'connected' || s === 'completed') {
+                connectedAtRef.current ??= Date.now();
                 setCallState(prev =>
                     prev.status === 'connecting'
                         ? { ...prev, status: 'active', startedAt: Date.now() }
@@ -175,6 +194,7 @@ export const useWebRTC = (socket: Socket | null, currentUserId: number | undefin
             if (s === 'disconnected' || s === 'closed') {
                 setCallState(prev => {
                     if (prev.status === 'active' || prev.status === 'connecting') {
+                        recordOutgoing('ended');
                         cleanup();
                         setTimeout(() => setCallState({ status: 'idle' }), 2000);
                         return { ...prev, status: 'ended', endReason: 'ended' };
@@ -187,7 +207,7 @@ export const useWebRTC = (socket: Socket | null, currentUserId: number | undefin
         pcRef.current         = pc;
         remoteDescSet.current = false;
         return pc;
-    }, [socket, cleanup]);
+    }, [socket, cleanup, recordOutgoing]);
 
     const getMedia = useCallback(async (callType: CallType): Promise<MediaStream> => {
         if (callType === 'video') {
@@ -328,11 +348,14 @@ export const useWebRTC = (socket: Socket | null, currentUserId: number | undefin
                 return;
             }
             const callId = ack.callId;
+            outgoingRef.current = { conversationId, kind: callType };
+            connectedAtRef.current = null;
             setCallState({ status: 'calling', callId, conversationId, targetUserId, callType });
 
             ringTimeoutRef.current = setTimeout(() => {
                 if (callStateRef.current.status === 'calling') {
                     socket.emit('callEnd', { callId, conversationId });
+                    recordOutgoing('no-answer');
                     cleanup();
                     setCallState(prev => ({ ...prev, status: 'ended', endReason: 'no-answer' }));
                     setTimeout(() => setCallState({ status: 'idle' }), 2000);
@@ -351,7 +374,7 @@ export const useWebRTC = (socket: Socket | null, currentUserId: number | undefin
         } finally {
             startingCallRef.current = false;
         }
-    }, [socket, currentUserId, getMedia, cleanup]);
+    }, [socket, currentUserId, getMedia, cleanup, recordOutgoing]);
 
     const rejectCall = useCallback(() => {
         const state = callStateRef.current;
@@ -385,10 +408,11 @@ export const useWebRTC = (socket: Socket | null, currentUserId: number | undefin
         const state = callStateRef.current;
         if (state.status === 'idle') return;
         if (state.callId) socket?.emit('callEnd', { callId: state.callId, conversationId: state.conversationId });
+        recordOutgoing(state.status === 'calling' ? 'cancelled' : 'ended');
         cleanup();
         setCallState(prev => ({ ...prev, status: 'ended', endReason: 'ended' }));
         setTimeout(() => setCallState({ status: 'idle' }), 2000);
-    }, [socket, cleanup]);
+    }, [socket, cleanup, recordOutgoing]);
 
     const toggleMute = useCallback(() => {
         const t = localStreamRef.current?.getAudioTracks()[0];
@@ -448,9 +472,13 @@ export const useWebRTC = (socket: Socket | null, currentUserId: number | undefin
             socket.emit('sdpOffer', { callId: data.callId, offer: { type: offer.type, sdp: offer.sdp } });
         };
 
+        // Events for another call (or for a call this device is only ringing for) are ignored.
+        const isOurs = (callId: string) => callId === callStateRef.current.callId;
+
         const onSdpOffer = async (data: { callId: string; offer: RTCSessionDescriptionInit }) => {
             const state = callStateRef.current;
-            if (state.status !== 'connecting' && state.status !== 'incoming') return;
+            // Only the device that accepted answers; a device still ringing has not accepted.
+            if (state.status !== 'connecting' || !isOurs(data.callId)) return;
             const pc = createPC(data.callId);
             localStreamRef.current?.getTracks().forEach(t => pc.addTrack(t, localStreamRef.current!));
             await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
@@ -467,23 +495,38 @@ export const useWebRTC = (socket: Socket | null, currentUserId: number | undefin
 
         const onSdpAnswer = async (data: { callId: string; answer: RTCSessionDescriptionInit }) => {
             const pc = pcRef.current;
-            if (!pc) return;
+            if (!pc || !isOurs(data.callId)) return;
             await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
             remoteDescSet.current = true;
             await flushIceCandidates();
         };
 
         const onIceCandidate = async (data: { callId: string; candidate: RTCIceCandidateInit }) => {
-            if (!data.candidate) return;
+            if (!data.candidate || !isOurs(data.callId)) return;
             if (!remoteDescSet.current) { iceCandidateBuffer.current.push(data.candidate); return; }
             const pc = pcRef.current;
             if (!pc) return;
             try { await pc.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch {}
         };
 
-        const onCallRejected = () => { cleanup(); setCallState(prev => ({ ...prev, status: 'ended', endReason: 'rejected' })); setTimeout(() => setCallState({ status: 'idle' }), 2500); };
-        const onCallEnded    = () => { cleanup(); setCallState(prev => ({ ...prev, status: 'ended', endReason: 'ended' })); setTimeout(() => setCallState({ status: 'idle' }), 2500); };
-        const onCallBusy     = () => { cleanup(); setCallState(prev => ({ ...prev, status: 'ended', endReason: 'busy' })); setTimeout(() => setCallState({ status: 'idle' }), 2500); };
+        const finish = (reason: EndReason, end: CallEnd) => (data: { callId: string }) => {
+            if (!isOurs(data.callId)) return;
+            recordOutgoing(end);
+            cleanup();
+            setCallState(prev => ({ ...prev, status: 'ended', endReason: reason }));
+            setTimeout(() => setCallState({ status: 'idle' }), 2500);
+        };
+        const onCallRejected = finish('rejected', 'rejected');
+        const onCallEnded    = finish('ended', 'ended');
+        const onCallBusy     = finish('busy', 'busy');
+
+        // Answered on another device of this user: stop ringing here, tell nobody.
+        const onAnsweredElsewhere = (data: { callId: string }) => {
+            if (callStateRef.current.status !== 'incoming' || !isOurs(data.callId)) return;
+            cleanup();
+            callStateRef.current = { status: 'idle' };
+            setCallState({ status: 'idle' });
+        };
 
         const onPeerScreenShare = (data: { callId: string; active: boolean }) => {
             if (data.callId === callStateRef.current.callId) setRemoteScreenSharing(data.active);
@@ -497,6 +540,7 @@ export const useWebRTC = (socket: Socket | null, currentUserId: number | undefin
         socket.on('callRejected', onCallRejected);
         socket.on('callEnded',    onCallEnded);
         socket.on('callBusy',     onCallBusy);
+        socket.on('callAnsweredElsewhere', onAnsweredElsewhere);
         socket.on('peerScreenShare', onPeerScreenShare);
 
         return () => {
@@ -508,9 +552,10 @@ export const useWebRTC = (socket: Socket | null, currentUserId: number | undefin
             socket.off('callRejected', onCallRejected);
             socket.off('callEnded',    onCallEnded);
             socket.off('callBusy',     onCallBusy);
+            socket.off('callAnsweredElsewhere', onAnsweredElsewhere);
             socket.off('peerScreenShare', onPeerScreenShare);
         };
-    }, [socket, createPC, cleanup, flushIceCandidates]);
+    }, [socket, createPC, cleanup, flushIceCandidates, recordOutgoing]);
 
     useEffect(() => () => cleanup(), [cleanup]);
 

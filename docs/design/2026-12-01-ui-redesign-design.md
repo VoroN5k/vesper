@@ -131,3 +131,11 @@ Screens not yet mocked (part 3 and 4 screens) get a quick mockup at the start of
 - Multi-select limits and failure UX (§5.3, my calls).
 - Shell: tabs and settings inside one client shell; desktop settings in the left panel (§5.3, my call).
 - URL state `/chat?c=<id>` and back navigation move into part 1 (§5.4a, user decision).
+
+## 10. Amendments for part 2 (approved 2026-12-02)
+
+- **Swipe between tabs (mobile, user request after the part 1 phone test):** on the three tab screens (Contacts, Chats, Settings main page) a horizontal swipe moves to the neighbouring tab in tab-bar order. The screen follows the finger and the tab-bar indicator follows too; release switches at more than 30 % of the width or on a fast flick, otherwise it springs back; rubber-band resistance at the first and last tab. Not active inside an open chat, inside a settings section, or for touches that start within 24 px of the left or right screen edge (left to the browser's back/forward gesture) or inside a horizontally scrolling row (folder chips). The gesture locks to an axis after about 10 px, so vertical scrolling and row long-press keep working. A swiped tab change is a history entry, like a tap. Reduced motion: the switch is instant.
+- **Editing moves into the input bar** (user decision): an edit bar with the original text above the input, the text is placed in the input, ✓ saves, ✕ or Esc cancels, and the draft that was in the input comes back afterwards. Double-click on desktop now replies (§5.4); edit is in the menu.
+- **Delete for admins:** the menu shows Видалити on other members' messages for group/channel owners and admins, as the server already allows.
+- **One small toast component** for short results (multi-select partial failures, forward results, `openDirect` failures from part 1).
+- **Swipe right on an open chat goes back to the list (mobile, approved 2026-12-02):** the installed PWA on iOS has no browser back gesture, so the chat follows the finger to the right with the list showing underneath (the part 1 parallax), and release past 30 % or on a flick goes back (history Back, like the back button); otherwise it springs back. Touches that start within 24 px of the left edge stay with the browser (Safari tab). Swipe-to-reply on bubbles is a left swipe, so the two do not conflict.

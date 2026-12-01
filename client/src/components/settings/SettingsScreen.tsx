@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from 'react';
 import type { User } from '@/src/types/auth.types';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
+import { useInstantNav } from '@/src/components/shell/instantNav';
 import { useAuthStore } from '@/src/store/useAuthStore';
 import { AppearancePicker } from '@/src/components/settings/AppearancePicker';
 import { Avatar } from '@/src/components/chat/Avatar';
@@ -16,6 +17,7 @@ import {
     LogOut, AlertTriangle, X, Wifi, Clock, MapPin,
     ShieldCheck, KeyRound, Camera, Bug, BellOff, BellRing, } from 'lucide-react';
 import { AvatarCropModal } from '@/src/components/chat/AvatarCropModal';
+import { BodyPortal } from '@/src/components/ui/BodyPortal';
 import { ReportButton } from '@/src/components/chat/ReportModal';
 import { useHeaderSlot } from '@/src/components/shell/DesktopPanel';
 import type { SettingsSection } from '@/src/lib/ui/navState';
@@ -155,35 +157,17 @@ function ComingSoonBadge() {
 // ── Section header (sub-page) ──────────────────────────────────────────────
 
 function SubHeader({ title, onBack }: { title: string; onBack: () => void }) {
+    const t = useTranslations('chatHeader');
     return (
-        <header className="sticky top-0 z-10 h-14 flex items-center px-3
-            glass
-            border-b border-black/[0.05] dark:border-white/[0.05]">
-
-            {/* Back button */}
-            <button
-                onClick={onBack}
-                className="flex items-center gap-0.5 px-1 py-1.5 rounded-lg
-                    text-violet-600 dark:text-violet-400
-                    hover:bg-violet-50 dark:hover:bg-violet-500/10
-                    active:bg-violet-100 dark:active:bg-violet-500/20
-                    transition-colors duration-150"
-            >
-                <ArrowLeft size={18} />
-                <span className="text-[15px] font-normal leading-none">Назад</span>
+        <header className="sticky top-0 z-10 h-14 flex items-center gap-1 px-2 glass" style={{ borderWidth: '0 0 1px 0' }}>
+            <button onClick={onBack} aria-label={t('back')}
+                    className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center cursor-pointer hover:bg-white/5"
+                    style={{ color: 'var(--text-1)' }}>
+                <ArrowLeft size={20} aria-hidden="true" />
             </button>
-
-            {/* Centered title (balanced by invisible mirror of back button) */}
-            <h1 className="flex-1 text-center font-semibold text-[17px]
-                text-gray-900 dark:text-white/90">
+            <h1 className="flex-1 min-w-0 truncate font-semibold text-[17px]" style={{ color: 'var(--text-1)' }}>
                 {title}
             </h1>
-
-            {/* Mirror spacer for centering */}
-            <div aria-hidden className="flex items-center gap-0.5 px-1 opacity-0 pointer-events-none">
-                <ArrowLeft size={18} />
-                <span className="text-[15px]">Назад</span>
-            </div>
         </header>
     );
 }
@@ -201,10 +185,14 @@ export interface SettingsScreenProps {
 
 export function SettingsScreen({ section, onOpenSection, onBack, onLogout, pushPermission, onTogglePush }: SettingsScreenProps) {
     const { user } = useAuthStore();
+    // A Back the browser already animated (iOS swipe) changes screens without our slide.
+    const instant = useInstantNav();
     // Keep the last section mounted while it slides out after Back.
     const [displaySection, setDisplaySection] = useState<SectionId | null>(section);
     if (section !== null && section !== displaySection) setDisplaySection(section);
+    if (section === null && instant && displaySection !== null) setDisplaySection(null);
     const isOpen = section !== null;
+    const slide = instant ? 'none' : undefined;
 
     return (
         <div className="relative flex-1 min-h-0 overflow-hidden" style={{ background: 'var(--bg-surface)' }}>
@@ -215,7 +203,7 @@ export function SettingsScreen({ section, onOpenSection, onBack, onLogout, pushP
                 style={{
                     transform:  isOpen ? 'translateX(-28%)' : 'translateX(0)',
                     opacity:    isOpen ? 0.4 : 1,
-                    transition: 'transform 320ms cubic-bezier(0.4,0,0.2,1), opacity 320ms ease',
+                    transition: slide ?? 'transform 320ms cubic-bezier(0.4,0,0.2,1), opacity 320ms ease',
                     willChange: 'transform, opacity',
                 }}
             >
@@ -229,7 +217,7 @@ export function SettingsScreen({ section, onOpenSection, onBack, onLogout, pushP
                 inert={!isOpen}
                 style={{
                     transform:  isOpen ? 'translateX(0)' : 'translateX(100%)',
-                    transition: 'transform 320ms cubic-bezier(0.4,0,0.2,1)',
+                    transition: slide ?? 'transform 320ms cubic-bezier(0.4,0,0.2,1)',
                     willChange: 'transform',
                     background: 'var(--bg-surface)',
                 }}
@@ -409,9 +397,9 @@ function MainPanel({
                 </p>
             </div>
 
-            {showCrop && <AvatarCropModal onClose={() => setShowCrop(false)} onSave={saveAvatar} />}
+            {showCrop && <BodyPortal><AvatarCropModal onClose={() => setShowCrop(false)} onSave={saveAvatar} /></BodyPortal>}
             {confirmLogout && (
-                <ConfirmLogout onCancel={() => setConfirmLogout(false)} onConfirm={() => { setConfirmLogout(false); onLogout(); }} />
+                <BodyPortal><ConfirmLogout onCancel={() => setConfirmLogout(false)} onConfirm={() => { setConfirmLogout(false); onLogout(); }} /></BodyPortal>
             )}
         </div>
     );
@@ -596,7 +584,7 @@ function AccountSection() {
                 />
             </SettingsGroup>
 
-            {showDeleteModal && <DeleteAccountModal onClose={() => setShowDeleteModal(false)} />}
+            {showDeleteModal && <BodyPortal><DeleteAccountModal onClose={() => setShowDeleteModal(false)} /></BodyPortal>}
         </>
     );
 }

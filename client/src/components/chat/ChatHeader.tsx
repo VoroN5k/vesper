@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState, useEffect, useCallback } from 'react';
 import {
     Users, Hash, Search, LayoutGrid, Phone, Video, Lock,
@@ -34,6 +35,8 @@ interface Props {
     onStartCall?:   (convId: number, targetUserId: number, type: 'audio' | 'video') => void;
     onJumpToMessage?: (messageId: number) => void;
     onBack?: () => void;
+    /** Unread messages in the other chats: shown on the back button (mobile), like Telegram. */
+    unreadOthers?: number;
 
     onOpenProfile?: () => void;
 }
@@ -42,8 +45,10 @@ export function ChatHeader({
                                conversation, currentUser,
                                isSearchOpen, showMedia,
                                onToggleSearch, onToggleMedia, onStartCall,
-                               onJumpToMessage, onBack, onOpenProfile,
+                               onJumpToMessage, onBack, onOpenProfile, unreadOthers = 0,
                            }: Readonly<Props>) {
+    const t = useTranslations('chatHeader');
+    const unreadBadge = unreadOthers > 0 ? (unreadOthers > 99 ? '99+' : String(unreadOthers)) : null;
     const currentUserId = currentUser?.id;
     const isGroup   = conversation.type === 'GROUP';
     const isChannel = conversation.type === 'CHANNEL';
@@ -52,7 +57,7 @@ export function ChatHeader({
         ? conversation.members.find(m => m.userId !== currentUserId)
         : null;
 
-    const memberCountLabel = `${conversation.members.length} ${isGroup ? 'учасників' : 'підписників'}`;
+    const memberCountLabel = t(isGroup ? 'members' : 'subscribers', { count: conversation.members.length });
 
     // Multi-pin state
     const [pinnedMessages, setPinnedMessages] = useState<PinnedMessageData[]>([]);
@@ -105,158 +110,86 @@ export function ChatHeader({
         : null;
 
     return (
-        <div>
-            {/* ── Main header bar ── */}
-            <header
-                className="flex items-center justify-between px-4 py-2.5 shrink-0 z-10"
-                style={{
-                    background: 'var(--bg-surface)',
-                    borderBottom: '1px solid var(--border)',
-                    minHeight: '60px',
-                }}
-            >
-                {/* Left: back + avatar + info — CLICKABLE to open profile */}
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    {/* Back button (mobile) */}
-                    {onBack && (
-                        <button
-                            onClick={onBack}
-                            className="md:hidden flex items-center justify-center w-8 h-8 rounded-full shrink-0 transition-colors cursor-pointer"
-                            style={{ color: 'var(--text-2)' }}
-                            aria-label="Back"
-                        >
-                            <ChevronLeft size={22} />
-                        </button>
-                    )}
-
-                    {/* Avatar + name — click opens profile panel */}
-                    <button
-                        onClick={onOpenProfile}
-                        className="flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-xl px-1.5 py-1 -ml-1.5 transition-all duration-150 cursor-pointer group"
-                        style={{ background: 'transparent' }}
-                        onMouseEnter={e => onOpenProfile && ((e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.04)')}
-                        onMouseLeave={e => ((e.currentTarget as HTMLElement).style.background = 'transparent')}
-                        aria-label="Відкрити профіль"
-                    >
-                        {/* Avatar */}
-                        {conversation.avatarUrl || conversation.type === 'DIRECT' ? (
-                            <div className="relative shrink-0">
-                                <Avatar
-                                    user={{ nickname: conversation.name ?? '?', avatarUrl: conversation.avatarUrl }}
-                                    size="md"
-                                    className="w-9 h-9"
-                                />
-                                {conversation.type === 'DIRECT' && (
-                                    <span
-                                        className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2"
-                                        style={{
-                                            background: conversation.isOnline ? 'var(--green)' : '#3a3a4a',
-                                            borderColor: 'var(--bg-surface)',
-                                        }}
-                                    />
-                                )}
-                            </div>
-                        ) : (
-                            <div
-                                className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-                                style={{ background: isGroup ? 'rgba(124,77,255,0.12)' : 'rgba(59,130,246,0.12)' }}
-                            >
-                                {isGroup
-                                    ? <Users size={15} style={{ color: 'var(--accent)' }} />
-                                    : <Hash  size={15} className="text-blue-400" />}
-                            </div>
+        <div className="shrink-0 relative z-20 px-2 md:px-0 pt-2 flex flex-col gap-1.5">
+            {/* ── Header pill: back (with unread elsewhere), avatar, name + status, actions ── */}
+            <header className="glass mx-auto w-full md:max-w-[704px] h-[52px] md:h-12 rounded-full flex items-center gap-1 pl-1.5 pr-2 md:pl-1">
+                {onBack && (
+                    <button onClick={onBack} aria-label={t('back')}
+                            className="md:hidden h-10 min-w-10 px-1 rounded-full flex items-center justify-center gap-0.5 shrink-0 cursor-pointer hover:bg-white/5"
+                            style={{ color: 'var(--text-1)' }}>
+                        <ChevronLeft size={24} aria-hidden="true" />
+                        {unreadBadge && (
+                            <span className="min-w-[20px] h-5 px-1.5 rounded-full star-fill text-white text-[11px] font-bold flex items-center justify-center">
+                                {unreadBadge}
+                            </span>
                         )}
-
-                        {/* Name + status */}
-                        <div className="min-w-0">
-                            <h2
-                                className="text-[14px] font-semibold truncate leading-tight transition-colors duration-150"
-                                style={{ color: 'var(--text-1)' }}
-                            >
-                                {isSelf ? 'Збережені повідомлення' : (conversation.name ?? 'Chat')}
-                            </h2>
-                            <p
-                                className="text-[11px] leading-tight mt-0.5 truncate"
-                                style={{
-                                    color: conversation.type === 'DIRECT' && conversation.isOnline
-                                        ? 'var(--green)'
-                                        : 'var(--text-3)',
-                                }}
-                            >
-                                {conversation.type === 'DIRECT'
-                                    ? isSelf
-                                        ? 'Ваш особистий архів'
-                                        : conversation.isOnline
-                                            ? 'В мережі'
-                                            : formatLastSeen(otherMember?.user?.lastSeen)
-                                    : memberCountLabel}
-                            </p>
-                        </div>
                     </button>
-                </div>
+                )}
 
-                {/* Right: action buttons */}
-                <div className="flex items-center gap-0.5 shrink-0 ml-1">
-                    {/* Call buttons — DIRECT only */}
+                <button onClick={onOpenProfile} aria-label={t('open_profile')}
+                        className="flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-full px-1.5 py-1 cursor-pointer hover:bg-white/5">
+                    {conversation.avatarUrl || conversation.type === 'DIRECT' ? (
+                        <div className="relative shrink-0">
+                            <Avatar user={{ nickname: conversation.name ?? '?', avatarUrl: conversation.avatarUrl }} size="md" className="w-10 h-10" />
+                            {conversation.type === 'DIRECT' && !isSelf && conversation.isOnline && (
+                                <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2"
+                                      style={{ background: 'var(--green)', borderColor: 'var(--bg-surface)' }} />
+                            )}
+                        </div>
+                    ) : (
+                        <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: 'rgba(255,255,255,0.08)' }}>
+                            {isGroup ? <Users size={17} style={{ color: 'var(--highlight)' }} /> : <Hash size={17} style={{ color: 'var(--highlight)' }} />}
+                        </div>
+                    )}
+                    <div className="min-w-0">
+                        <h2 className="text-[16px] font-semibold truncate leading-tight" style={{ color: 'var(--text-1)' }}>
+                            {isSelf ? t('saved') : (conversation.name ?? t('untitled'))}
+                        </h2>
+                        <p className="text-[12px] md:text-[14px] leading-tight mt-0.5 truncate"
+                           style={{ color: conversation.type === 'DIRECT' && conversation.isOnline && !isSelf ? 'var(--highlight)' : 'var(--text-3)' }}>
+                            {conversation.type === 'DIRECT'
+                                ? isSelf ? t('saved_sub')
+                                    : conversation.isOnline ? t('online') : formatLastSeen(otherMember?.user?.lastSeen)
+                                : memberCountLabel}
+                        </p>
+                    </div>
+                </button>
+
+                <div className="flex items-center gap-0.5 shrink-0">
                     {conversation.type === 'DIRECT' && !isSelf && onStartCall && otherMember && (
                         <>
-                            <HeaderButton
-                                onClick={() => onStartCall(conversation.id, otherMember.userId, 'audio')}
-                                title="Аудіо дзвінок"
-                            >
-                                <Phone size={15} />
+                            <HeaderButton onClick={() => onStartCall(conversation.id, otherMember.userId, 'audio')} title={t('audio_call')}>
+                                <Phone size={18} />
                             </HeaderButton>
-                            <HeaderButton
-                                onClick={() => onStartCall(conversation.id, otherMember.userId, 'video')}
-                                title="Відео дзвінок"
-                            >
-                                <Video size={15} />
+                            <HeaderButton onClick={() => onStartCall(conversation.id, otherMember.userId, 'video')} title={t('video_call')}>
+                                <Video size={18} />
                             </HeaderButton>
-                            <div className="w-px h-4 mx-0.5" style={{ background: 'var(--border)' }} />
                         </>
                     )}
-
-                    <HeaderButton onClick={onToggleSearch} active={isSearchOpen} title="Пошук">
-                        <Search size={15} />
+                    <HeaderButton onClick={onToggleSearch} active={isSearchOpen} title={t('search')}>
+                        <Search size={18} />
                     </HeaderButton>
-
-                    {/* ⋯ More — collapses media + profile */}
                     <div className="relative">
-                        <HeaderButton
-                            onClick={() => setShowMoreMenu(v => !v)}
-                            active={showMoreMenu || showMedia}
-                            title="Більше"
-                        >
-                            <MoreHorizontal size={15} />
+                        <HeaderButton onClick={() => setShowMoreMenu(v => !v)} active={showMoreMenu || showMedia} title={t('more')}>
+                            <MoreHorizontal size={18} />
                         </HeaderButton>
-
                         {showMoreMenu && (
                             <>
                                 <div className="fixed inset-0 z-40" onClick={() => setShowMoreMenu(false)} />
-                                <div
-                                    className="absolute right-0 top-full mt-1.5 py-1.5 rounded-xl shadow-2xl z-50 min-w-[180px] modal-enter"
-                                    style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-md)', boxShadow: '0 16px 40px rgba(0,0,0,0.5)' }}
-                                >
-                                    <button
-                                        onClick={() => { onToggleMedia(); setShowMoreMenu(false); }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 text-[13px] cursor-pointer transition-colors duration-100"
-                                        style={{ color: showMedia ? 'var(--accent-bright)' : 'var(--text-2)', background: showMedia ? 'var(--accent-dim)' : 'transparent' }}
-                                        onMouseEnter={e => { if (!showMedia) (e.currentTarget as HTMLElement).style.background = 'var(--bg-hover)'; }}
-                                        onMouseLeave={e => { if (!showMedia) (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
-                                    >
-                                        <LayoutGrid size={14} style={{ color: showMedia ? 'var(--accent-bright)' : 'var(--text-3)' }} />
-                                        Медіафайли
+                                <div className="glass absolute right-0 top-full mt-2 py-1.5 rounded-2xl z-50 min-w-[190px] modal-enter"
+                                     style={{ background: 'var(--bg-elevated)' }}>
+                                    <button onClick={() => { onToggleMedia(); setShowMoreMenu(false); }}
+                                            className="w-full flex items-center gap-3 px-4 py-2.5 text-[14px] cursor-pointer hover:bg-white/5"
+                                            style={{ color: showMedia ? 'var(--highlight)' : 'var(--text-1)' }}>
+                                        <LayoutGrid size={17} style={{ color: 'var(--text-2)' }} />
+                                        {t('media')}
                                     </button>
                                     {onOpenProfile && (
-                                        <button
-                                            onClick={() => { onOpenProfile(); setShowMoreMenu(false); }}
-                                            className="w-full flex items-center gap-2.5 px-3 py-2 text-[13px] cursor-pointer transition-colors duration-100"
-                                            style={{ color: 'var(--text-2)' }}
-                                            onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'var(--bg-hover)'}
-                                            onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}
-                                        >
-                                            <Info size={14} style={{ color: 'var(--text-3)' }} />
-                                            Профіль
+                                        <button onClick={() => { onOpenProfile(); setShowMoreMenu(false); }}
+                                                className="w-full flex items-center gap-3 px-4 py-2.5 text-[14px] cursor-pointer hover:bg-white/5"
+                                                style={{ color: 'var(--text-1)' }}>
+                                            <Info size={17} style={{ color: 'var(--text-2)' }} />
+                                            {t('profile')}
                                         </button>
                                     )}
                                 </div>
@@ -266,69 +199,33 @@ export function ChatHeader({
                 </div>
             </header>
 
-            {/* ── Pinned messages banner (Telegram-style) ── */}
+            {/* ── Pinned message pill ── */}
             {hasPinned && currentPinned && (
-                <div
-                    className="flex items-center gap-3 px-4 py-2 slide-up"
-                    style={{
-                        background: 'rgba(251,191,36,0.04)',
-                        borderBottom: '1px solid rgba(251,191,36,0.10)',
-                        minHeight: '44px',
-                    }}
-                >
-                    {/* Pin icon + count indicator bars */}
+                <div className="glass mx-auto w-full md:max-w-[704px] min-h-[44px] md:min-h-12 rounded-2xl md:rounded-3xl flex items-center gap-3 px-3 md:px-4 py-1.5 slide-up">
                     <div className="flex flex-col items-center gap-0.5 shrink-0">
-                        <Pin size={12} className="text-amber-400" />
+                        <Pin size={13} style={{ color: 'var(--highlight)' }} />
                         {pinnedMessages.length > 1 && (
                             <div className="flex flex-col gap-0.5">
                                 {pinnedMessages.map((_, i) => (
-                                    <div
-                                        key={i}
-                                        className="w-0.5 rounded-full transition-all duration-200"
-                                        style={{
-                                            height: i === pinnedIndex ? '8px' : '4px',
-                                            background: i === pinnedIndex
-                                                ? 'rgba(251,191,36,0.9)'
-                                                : 'rgba(251,191,36,0.3)',
-                                        }}
-                                    />
+                                    <div key={i} className="w-0.5 rounded-full transition-all duration-200"
+                                         style={{ height: i === pinnedIndex ? '8px' : '4px', background: 'var(--highlight)', opacity: i === pinnedIndex ? 1 : 0.35 }} />
                                 ))}
                             </div>
                         )}
                     </div>
-
-                    {/* Content */}
-                    <button
-                        onClick={jumpToCurrent}
-                        className="flex-1 min-w-0 text-left"
-                    >
-                        <p className="text-[11px] font-semibold text-amber-400 leading-tight truncate">
+                    <button onClick={jumpToCurrent} className="flex-1 min-w-0 text-left cursor-pointer">
+                        <p className="text-[12px] md:text-[14px] font-semibold leading-tight truncate" style={{ color: 'var(--highlight)' }}>
                             {pinnedMessages.length > 1
-                                ? `Закріплено #${pinnedMessages.length - pinnedIndex} з ${pinnedMessages.length}`
-                                : currentPinned.message.sender.nickname}
+                                ? t('pinned_n', { n: pinnedMessages.length - pinnedIndex, total: pinnedMessages.length })
+                                : t('pinned')}
                         </p>
-                        <p className="text-[11px] truncate" style={{ color: 'var(--text-3)' }}>
-                            {pinnedPreview}
-                        </p>
+                        <p className="text-[13px] md:text-[14px] truncate" style={{ color: 'var(--text-2)' }}>{pinnedPreview}</p>
                     </button>
-
-                    {/* Cycle button */}
                     {pinnedMessages.length > 1 && (
-                        <button
-                            onClick={cyclePinned}
-                            className="w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer transition-all duration-150 shrink-0"
-                            style={{ color: 'rgba(251,191,36,0.6)' }}
-                            onMouseEnter={e => {
-                                (e.currentTarget as HTMLElement).style.background = 'rgba(251,191,36,0.1)';
-                                (e.currentTarget as HTMLElement).style.color = 'rgba(251,191,36,0.9)';
-                            }}
-                            onMouseLeave={e => {
-                                (e.currentTarget as HTMLElement).style.background = 'transparent';
-                                (e.currentTarget as HTMLElement).style.color = 'rgba(251,191,36,0.6)';
-                            }}
-                            title="Наступне закріплене"
-                        >
-                            <ChevronUp size={13} />
+                        <button onClick={cyclePinned} title={t('next_pinned')} aria-label={t('next_pinned')}
+                                className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer shrink-0 hover:bg-white/5"
+                                style={{ color: 'var(--highlight)' }}>
+                            <ChevronUp size={15} />
                         </button>
                     )}
                 </div>
@@ -337,38 +234,17 @@ export function ChatHeader({
     );
 }
 
-// Icon button
-function HeaderButton({
-                          children, onClick, active, title,
-                      }: {
+// Icon button of the header pill
+function HeaderButton({ children, onClick, active, title }: {
     children: React.ReactNode;
     onClick:  () => void;
     active?:  boolean;
     title?:   string;
 }) {
     return (
-        <button
-            onClick={onClick}
-            title={title}
-            className="w-8 h-8 rounded-xl flex items-center justify-center cursor-pointer transition-all duration-150"
-            style={{
-                background: active ? 'var(--accent-dim)' : 'transparent',
-                color:      active ? 'var(--accent-bright)' : 'var(--text-3)',
-                border:     active ? '1px solid var(--border-accent)' : '1px solid transparent',
-            }}
-            onMouseEnter={e => {
-                if (!active) {
-                    (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)';
-                    (e.currentTarget as HTMLElement).style.color = 'var(--text-2)';
-                }
-            }}
-            onMouseLeave={e => {
-                if (!active) {
-                    (e.currentTarget as HTMLElement).style.background = 'transparent';
-                    (e.currentTarget as HTMLElement).style.color = 'var(--text-3)';
-                }
-            }}
-        >
+        <button onClick={onClick} title={title} aria-label={title}
+                className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-white/5"
+                style={{ color: active ? 'var(--highlight)' : 'var(--text-2)', background: active ? 'rgba(255,255,255,0.08)' : undefined }}>
             {children}
         </button>
     );

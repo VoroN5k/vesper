@@ -21,7 +21,10 @@
     "forward_public_confirm": "Forward publicly",
     "forward_cancel": "Cancel",
     "forwarded": "Forwarded",
-    "forward_failed": "Could not forward the message"
+    "forward_failed": "Could not forward the message",
+    "jump_latest": "Jump to latest",
+    "empty_title": "End-to-end encrypted",
+    "empty_body": "Select a conversation to begin"
   },
   "status": {
     "online": "Online",
@@ -43,7 +46,20 @@
     "send_now": "Send now",
     "schedule": "Schedule",
     "self_destruct": "Self-destruct",
-    "forward_from": "Forwarded from {name}"
+    "forward_from": "Forwarded from {name}",
+    "editing": "Editing",
+    "cancel_edit": "Cancel editing",
+    "save_edit": "Save",
+    "send": "Send",
+    "unknown_sender": "User",
+    "ttl_off": "Off",
+    "ttl_30s": "30 sec",
+    "ttl_5m": "5 min",
+    "ttl_1h": "1 hr",
+    "ttl_24h": "24 hr",
+    "ttl_7d": "7 days",
+    "record_voice": "Record a voice message",
+    "attach": "Attach a file"
   },
   "message": {
     "deleted": "Message deleted",
@@ -67,7 +83,32 @@
     "gif": "🎞 GIF",
     "voice_failed": "Cannot play this voice message",
     "download": "Download",
-    "sticker_missing": "Sticker unavailable"
+    "sticker_missing": "Sticker unavailable",
+    "actions": {
+      "reply": "Reply",
+      "edit": "Edit",
+      "copy": "Copy",
+      "forward": "Forward",
+      "pin": "Pin",
+      "select": "Select",
+      "delete": "Delete"
+    },
+    "more_reactions": "More reactions",
+    "copied": "Copied",
+    "copy_failed": "Could not copy",
+    "reply_here": "Reply",
+    "react": "React",
+    "new_messages": "New messages",
+    "delete_title": "Delete this message?",
+    "delete_body": "It will be deleted for everyone.",
+    "call": {
+      "outgoing": "{kind, select, video {Outgoing video call} other {Outgoing call}}",
+      "incoming": "{kind, select, video {Incoming video call} other {Incoming call}}",
+      "cancelled": "{kind, select, video {Cancelled video call} other {Cancelled call}}",
+      "missed": "{kind, select, video {Missed video call} other {Missed call}}",
+      "declined": "{kind, select, video {Declined video call} other {Declined call}}",
+      "busy": "Line busy"
+    }
   },
   "search": {
     "placeholder": "Search messages...",
@@ -574,5 +615,54 @@
     "empty": "No friends yet. Find people with the search above.",
     "search": "Search people",
     "title": "Contacts"
+  },
+  "toast": {
+    "open_chat_failed": "Could not open the chat"
+  },
+  "select": {
+    "count": "{count} selected",
+    "cap": "Up to 30 messages",
+    "forward": "Forward",
+    "delete": "Delete",
+    "cancel": "Cancel selection",
+    "not_yours": "You can delete only your own messages",
+    "delete_title": "Delete {count} messages?",
+    "delete_body": "They will be deleted for everyone.",
+    "delete_failed": "{failed} of {total} not deleted",
+    "forward_failed": "{failed} of {total} not forwarded",
+    "select_message": "Select message"
+  },
+  "chatHeader": {
+    "back": "Back",
+    "open_profile": "Open profile",
+    "audio_call": "Audio call",
+    "video_call": "Video call",
+    "search": "Search",
+    "more": "More",
+    "media": "Media",
+    "profile": "Profile",
+    "online": "online",
+    "members": "{count} members",
+    "subscribers": "{count} subscribers",
+    "saved": "Saved Messages",
+    "saved_sub": "Your personal archive",
+    "pinned": "Pinned message",
+    "pinned_n": "Pinned #{n} of {total}",
+    "next_pinned": "Next pinned message",
+    "untitled": "Chat"
+  },
+  "avatarCrop": {
+    "title": "Update photo",
+    "close": "Close",
+    "drop": "Drag a photo here or",
+    "choose": "choose a file",
+    "formats": "JPEG, PNG, WebP · up to 5 MB",
+    "hint": "Drag and zoom the photo",
+    "zoom_out": "Zoom out",
+    "zoom_in": "Zoom in",
+    "zoom": "Zoom",
+    "other": "Choose another photo",
+    "cancel": "Cancel",
+    "save": "Save"
   }
 }

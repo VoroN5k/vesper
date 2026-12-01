@@ -17,7 +17,10 @@ export const metadata: Metadata = {
     manifest: '/manifest.json',
     appleWebApp: {
         capable: true,
-        statusBarStyle: 'black-translucent',
+        // Not black-translucent: on the current iOS the home-screen app then starts under the status
+        // bar but is sized as if it did not, so its last status-bar height is never drawn (the input
+        // ended in a dark strip). With 'black' the page starts below the status bar and reaches the bottom.
+        statusBarStyle: 'black',
         title: 'Vesper',
     },
 };

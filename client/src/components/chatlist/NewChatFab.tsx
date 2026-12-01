@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Bookmark, Hash, MessageCirclePlus, Pencil, Users } from 'lucide-react';
-import { FloatingMenu, type MenuItem } from './ConvMenu';
+import { FloatingMenu, type MenuItem } from '@/src/components/ui/FloatingMenu';
 
 interface NewChatFabProps {
     onNewChat: () => void;

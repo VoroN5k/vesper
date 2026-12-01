@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { BodyPortal } from '@/src/components/ui/BodyPortal';
 import { Bug, Lightbulb, MessageSquare, MoreHorizontal, X, Send, CheckCircle, ImagePlus, Loader2 } from 'lucide-react';
 import api from '@/src/lib/axios';
 import { useAuthStore } from '@/src/store/useAuthStore';
@@ -347,6 +348,7 @@ export function ReportButton({ inline = false, renderTrigger }: {
             {triggerButton}
 
             {open && (
+                <BodyPortal>
                 <div
                     className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 backdrop-enter"
                     style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)' }}
@@ -397,6 +399,7 @@ export function ReportButton({ inline = false, renderTrigger }: {
                         <ReportModalContent onClose={() => setOpen(false)} />
                     </div>
                 </div>
+                </BodyPortal>
             )}
         </>
     );

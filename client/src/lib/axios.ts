@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { userFromToken } from '@/src/lib/userFromToken';
 import { useAuthStore } from '../store/useAuthStore';
 import { jwtDecode } from 'jwt-decode';
 import { getHttpStatus } from '@/src/lib/errors';
@@ -42,9 +43,10 @@ const RETRY_DELAYS_MS = [2_000, 5_000, 8_000];
 
 async function _doRefresh(): Promise<string | null> {
     const execute = async (): Promise<string | null> => {
-        // Retry включно з одним повтором після 401
-        // (401 може бути транзієнтним при wakeup або race на RT rotation)
-        const MAX_401_RETRIES = 3;
+        // A refused refresh (401/403) is retried once, shortly: refreshes are already serialized
+        // across tabs by the Web Lock below, and a missing cookie (a fresh iOS home-screen app) is
+        // a definite no. Network errors and a waking server keep the longer backoff.
+        const RETRY_401_DELAY_MS = 1_000;
         let unauthorizedCount = 0;
 
         for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
@@ -57,12 +59,11 @@ async function _doRefresh(): Promise<string | null> {
                 );
 
                 const newToken: string = data.accessToken;
-                const currentUser = useAuthStore.getState().user;
-                if (currentUser) {
-                    useAuthStore.getState().setAuth(currentUser, newToken);
-                } else {
-                    useAuthStore.setState({ accessToken: newToken });
-                }
+                // The stored user can be missing while the refresh cookie is not: an iOS home-screen
+                // app gets Safari's cookies but not its localStorage, and Safari evicts storage of
+                // sites unused for 7 days. Without a user the account never loads, so take it from the token.
+                const currentUser = useAuthStore.getState().user ?? userFromToken(newToken);
+                useAuthStore.getState().setAuth(currentUser, newToken);
                 return newToken;
 
             } catch (err: unknown) {
@@ -70,12 +71,10 @@ async function _doRefresh(): Promise<string | null> {
 
                 if (status === 401 || status === 403) {
                     unauthorizedCount++;
-                    // Даємо один шанс — 401 може бути через race на RT rotation
-                    if (unauthorizedCount <= MAX_401_RETRIES && attempt < RETRY_DELAYS_MS.length) {
-                        await new Promise(res => setTimeout(res, RETRY_DELAYS_MS[attempt]));
+                    if (unauthorizedCount === 1) {
+                        await new Promise(res => setTimeout(res, RETRY_401_DELAY_MS));
                         continue;
                     }
-                    // Тільки після повторного 401
                     break;
                 }
 

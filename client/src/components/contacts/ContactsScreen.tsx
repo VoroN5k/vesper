@@ -29,7 +29,7 @@ export function ContactsScreen({ friends, pendingRequests, mobile, onRespond, on
 
     return (
         <div className="relative flex-1 min-h-0 flex flex-col" style={{ background: mobile ? 'var(--bg-surface)' : undefined }}>
-            <div className="shrink-0 flex items-center gap-2 px-3 pt-3 pb-2" style={{ paddingTop: mobile ? 'max(12px, env(safe-area-inset-top))' : undefined }}>
+            <div className="shrink-0 flex items-center gap-2 px-3 pt-3 pb-2">
                 {slot}
                 <h1 className={`text-[18px] font-bold tracking-tight ${mobile ? 'flex-1 text-center' : 'flex-1'}`} style={{ color: 'var(--text-1)' }}>
                     {t('title')}

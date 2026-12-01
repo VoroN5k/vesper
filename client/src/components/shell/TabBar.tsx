@@ -1,15 +1,18 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useTransform, type MotionValue } from 'framer-motion';
 import { MessageCircle, Settings, Users } from 'lucide-react';
 import type { Tab } from '@/src/lib/ui/navState';
+import { screenWidth } from '@/src/hooks/useHorizontalSwipe';
 
 interface TabBarProps {
     tab: Tab;
     pendingRequestsCount: number;
     unreadTotal: number;
     onSelect: (tab: Tab) => void;
+    /** The tab swipe's finger offset: the active pill moves with it (one tab per screen width). */
+    dragX?: MotionValue<number>;
 }
 
 function badgeText(n: number): string | null {
@@ -18,8 +21,10 @@ function badgeText(n: number): string | null {
 }
 
 /** Floating glass tab bar of the mobile shell: Contacts · Chats · Settings. */
-export function TabBar({ tab, pendingRequestsCount, unreadTotal, onSelect }: TabBarProps) {
+export function TabBar({ tab, pendingRequestsCount, unreadTotal, onSelect, dragX }: TabBarProps) {
     const t = useTranslations('shell.tabs');
+    const still = useMotionValue(0);
+    const pillX = useTransform(dragX ?? still, v => `${(-v / screenWidth()) * 100}%`);
     const items: { id: Tab; icon: typeof Users; badge: string | null }[] = [
         { id: 'contacts', icon: Users,         badge: badgeText(pendingRequestsCount) },
         { id: 'chats',    icon: MessageCircle, badge: badgeText(unreadTotal) },
@@ -39,7 +44,7 @@ export function TabBar({ tab, pendingRequestsCount, unreadTotal, onSelect }: Tab
                             style={{ color: active ? 'var(--highlight)' : 'var(--text-2)' }}>
                         {active && (
                             <motion.span layoutId="tabbar-active" className="absolute inset-0 rounded-full"
-                                         style={{ background: 'rgba(255,255,255,0.10)' }}
+                                         style={{ background: 'rgba(255,255,255,0.10)', x: pillX }}
                                          transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
                         )}
                         <Icon size={20} className="relative" aria-hidden="true" />

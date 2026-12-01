@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>C + трохи B</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --mono: "JetBrains Mono", monospace; --head: "Unbounded", sans-serif; --body: "Onest", sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #08070b; color: #f1edf9; font-family: var(--body); padding: 40px 32px 80px; }
+  .top { max-width: 1240px; margin: 0 auto 34px; }
+  .top h1 { font: 500 30px/1.2 var(--head); letter-spacing: -.02em; }
+  .top p { color: #948ca8; margin-top: 10px; font-size: 16px; max-width: 800px; line-height: 1.5; }
+  .lbl { font: 600 11px var(--mono); letter-spacing: .14em; color: #ffb86b; text-transform: uppercase; margin-bottom: 8px; }
+  .grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .opt { border: 1px solid #ffffff14; border-radius: 10px; padding: 20px; background: #0d0b12; cursor: pointer; }
+  .opt.selected { border-color: #ffb86b; box-shadow: 0 0 0 1px #ffb86b; }
+  .opt h2 { font: 500 17px var(--head); margin-bottom: 6px; }
+  .opt .d { font-size: 14px; color: #948ca8; line-height: 1.5; min-height: 84px; margin-bottom: 18px; }
+
+  .phone { width: 100%; max-width: 330px; margin: 0 auto; height: 620px; border-radius: 34px; border: 1px solid #ffffff22; overflow: hidden; position: relative;
+           padding: 50px 22px 26px; display: flex; flex-direction: column; isolation: isolate; }
+  .phone > * { position: relative; z-index: 1; }
+  .phone h3 { font: 500 20px/1.25 var(--head); letter-spacing: -.02em; margin: 14px 0 10px; text-align: center; }
+  .phone p { font-size: 14px; line-height: 1.55; color: #b4adc4; text-align: center; }
+  .step { font: 600 11px var(--mono); letter-spacing: .14em; color: #8e86a3; text-align: center; text-transform: uppercase; }
+  .step b { color: #ffb86b; font-weight: 600; }
+  .code { margin: 20px 0 12px; font: 600 16px/1.7 var(--mono); letter-spacing: .06em; text-align: center; padding: 14px 10px; }
+  .row { display: flex; gap: 8px; }
+  .row span { flex: 1; text-align: center; padding: 10px 0; font-size: 13px; border: 1px solid #ffffff26; color: #cfc8dd; }
+  .main { margin-top: auto; text-align: center; padding: 14px 0; font-weight: 600; font-size: 15px; }
+  .ill { display: grid; place-items: center; height: 140px; }
+  .blinkL, .blinkR { animation: blink 5s infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes blink { 0%, 93%, 100% { transform: scaleY(1) } 96% { transform: scaleY(.1) } }
+
+  /* 1 · night grid: B background, one warm glow behind the owl */
+  .p1 { background: #0b0910; }
+  .p1::before { content: ""; position: absolute; inset: 0; z-index: 0;
+     background-image: linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg, #ffffff09 1px, transparent 1px); background-size: 26px 26px;
+     mask-image: radial-gradient(90% 70% at 50% 20%, #000 30%, transparent 85%); }
+  .p1::after { content: ""; position: absolute; left: 50%; top: 40px; width: 300px; height: 230px; transform: translateX(-50%); z-index: 0;
+     background: radial-gradient(closest-side, #8b5cf655, #8b5cf61a 55%, transparent); }
+  .p1 .code { border: 1px solid #ddd3f733; border-radius: 6px; color: #ddd3f7; background: #0b0910cc; }
+  .p1 .row span { border-radius: 6px; }
+  .p1 .main { background: #f1edf9; color: #0b0910; border-radius: 6px; }
+
+  /* 2 · dusk, but strict: deep plum, faint giant wing silhouette, sharp shapes */
+  .p2 { background: linear-gradient(180deg, #1a1233 0%, #120c22 45%, #0b0915 100%); }
+  .p2 .wing { position: absolute; z-index: 0; left: -60px; right: -60px; top: 10px; opacity: .06; }
+  .p2 .hz { position: absolute; z-index: 0; left: 0; right: 0; top: 206px; border-top: 1px solid #ddd3f722; }
+  .p2 .code { border: 1px solid #ddd3f72e; border-radius: 4px; background: #0b091599; }
+  .p2 .row span { border-radius: 4px; }
+  .p2 .main { background: linear-gradient(135deg, #ffb86b, #ff7aa8); color: #2a1328; border-radius: 4px; }
+
+  /* 3 · horizon: sky band on top with stars, strict black below */
+  .p3 { background: #0b0910; }
+  .p3 .sky { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 250px;
+     background: radial-gradient(120% 100% at 50% 100%, #8b5cf640, transparent 60%), linear-gradient(180deg, #0b0910 0%, #241740 70%, #3a2466 100%); }
+  .p3 .sky i { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; opacity: .5; }
+  .p3 .line { position: absolute; z-index: 0; left: 0; right: 0; top: 250px; height: 1px; background: linear-gradient(90deg, transparent, #ffb86b88, transparent); }
+  .p3 .ill { height: 170px; align-items: end; }
+  .p3 h3 { margin-top: 26px; }
+  .p3 .code { border: 1px solid #ffffff1f; border-radius: 8px; background: #ffffff06; }
+  .p3 .row span { border-radius: 999px; }
+  .p3 .main { background: linear-gradient(135deg, #ffb86b, #ff7aa8); color: #2a1328; border-radius: 999px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="em" viewBox="803 176 570 463">
+    <path fill="#e0d5fa" d="M817,190L991,317 1013,363 1067,400 1088,451 1109,400 1163,363 1185,317 1359,190 1336,312 1204,379 1186,392 1314,346 1282,415 1161,434 1221,448 1176,483 1132,460 1150,506 1111,570 1088,625 1065,570 1026,506 1044,460 1000,483 955,448 1015,434 894,415 862,346 990,392 972,379 840,312Z"/>
+  </symbol>
+</svg>
+
+<template id="owl">
+  <svg width="128" height="114" viewBox="1000 268 176 156">
+    <path fill="#e0d5fa" fill-rule="evenodd" d="M1014,282L1041,298 1088,312 1135,298 1162,282 1145,323 1150,338 1147,349 1135,361 1111,375 1088,408 1065,375 1041,361 1029,349 1026,338 1031,323ZM1038,330L1078,354 1085,382 1071,369 1066,362 1050,356ZM1138,330L1098,354 1091,382 1105,369 1110,362 1126,356Z"/>
+    <path class="blinkL" fill="#ffb86b" d="M1052,344L1074,357 1068,362Z"/><path class="blinkR" fill="#ffb86b" d="M1124,344L1102,357 1108,362Z"/>
+    <path fill="#ffb84d" d="M1088,380L1097,388 1088,413 1079,388Z"/>
+  </svg>
+</template>
+
+<div class="top">
+  <div class="lbl">C як трафарет + строгість B</div>
+  <h1>Та сама сова — три атмосфери.</h1>
+  <p>Сова однакова в усіх трьох (голова з емблеми, бурштинові очі, рідко моргає — без підстрибувань). Різниця у фоні, кольорах і формі кнопок. Клікни, що ближче, або скажи, що змішати.</p>
+</div>
+
+<div class="grid">
+  <div class="opt" data-choice="c1" onclick="pick(this)">
+    <h2>1 · Нічна сітка</h2>
+    <div class="d">Фон як у B: майже чорний, тонка сітка, що тане донизу. Тільки за совою — м'яке фіолетове світіння, як місяць. Строгі кнопки, світла головна. Найближче до лендінгу.</div>
+    <div class="phone p1">
+      <div class="step">Крок <b>2</b> / 3</div>
+      <div class="ill owl"></div>
+      <h3>Ось твій код відновлення</h3>
+      <p>Загубиш телефон — цей код поверне всі чати на новий. Збережи його надійно: ми його не знаємо й нагадати не зможемо.</p>
+      <div class="code">K7QF 2M9X HB4T<br>W8ZD 5RNC Q3JA</div>
+      <div class="row"><span>Скопіювати</span><span>Завантажити</span></div>
+      <div class="main">Я зберіг код</div>
+    </div>
+  </div>
+
+  <div class="opt" data-choice="c2" onclick="pick(this)">
+    <h2>2 · Сутінки, але строго</h2>
+    <div class="d">Кольори застосунку («Сутінки»), але без м'яких хмар: рівний глибокий градієнт, ледь помітний силует крил на весь екран і тонка лінія горизонту. Гострі кути, тепла головна кнопка.</div>
+    <div class="phone p2">
+      <svg class="wing" viewBox="803 176 570 463"><use href="#em"/></svg>
+      <div class="hz"></div>
+      <div class="step">Крок <b>2</b> / 3</div>
+      <div class="ill owl"></div>
+      <h3>Ось твій код відновлення</h3>
+      <p>Загубиш телефон — цей код поверне всі чати на новий. Збережи його надійно: ми його не знаємо й нагадати не зможемо.</p>
+      <div class="code">K7QF 2M9X HB4T<br>W8ZD 5RNC Q3JA</div>
+      <div class="row"><span>Скопіювати</span><span>Завантажити</span></div>
+      <div class="main">Я зберіг код</div>
+    </div>
+  </div>
+
+  <div class="opt" data-choice="c3" onclick="pick(this)">
+    <h2>3 · Горизонт</h2>
+    <div class="d">Зверху смуга вечірнього неба із зорями, сова сидить на лінії горизонту, що світиться. Нижче — строгий чорний, як на лендінгу. Небо = тепло, низ = серйозність.</div>
+    <div class="phone p3">
+      <div class="sky" id="sky"></div>
+      <div class="line"></div>
+      <div class="step">Крок <b>2</b> / 3</div>
+      <div class="ill owl"></div>
+      <h3>Ось твій код відновлення</h3>
+      <p>Загубиш телефон — цей код поверне всі чати на новий. Збережи його надійно: ми його не знаємо й нагадати не зможемо.</p>
+      <div class="code">K7QF 2M9X HB4T<br>W8ZD 5RNC Q3JA</div>
+      <div class="row"><span>Скопіювати</span><span>Завантажити</span></div>
+      <div class="main">Я зберіг код</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tpl = document.getElementById('owl');
+  document.querySelectorAll('.owl').forEach(el => el.appendChild(tpl.content.cloneNode(true)));
+  const sky = document.getElementById('sky'); let s = '';
+  for (let i = 0; i < 40; i++) s += `<i style="left:${(i*37.3)%100}%;top:${(i*23.7)%85}%;opacity:${.2 + (i%5)*.12}"></i>`;
+  sky.innerHTML = s;
+  function pick(el) { document.querySelectorAll('.opt').forEach(o => o.classList.toggle('selected', o === el)); if (window.toggleSelect) toggleSelect(el); }
+</script>
+</body>
+</html>

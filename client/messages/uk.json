@@ -21,7 +21,10 @@
     "forward_public_confirm": "Переслати публічно",
     "forward_cancel": "Скасувати",
     "forwarded": "Переслано",
-    "forward_failed": "Не вдалося переслати повідомлення"
+    "forward_failed": "Не вдалося переслати повідомлення",
+    "jump_latest": "До останніх",
+    "empty_title": "Наскрізне шифрування",
+    "empty_body": "Оберіть розмову, щоб почати"
   },
   "status": {
     "online": "В мережі",
@@ -43,7 +46,20 @@
     "send_now": "Надіслати зараз",
     "schedule": "Запланувати",
     "self_destruct": "Самознищення",
-    "forward_from": "Пересилання від {name}"
+    "forward_from": "Пересилання від {name}",
+    "editing": "Редагування",
+    "cancel_edit": "Скасувати редагування",
+    "save_edit": "Зберегти",
+    "send": "Надіслати",
+    "unknown_sender": "Користувач",
+    "ttl_off": "Вимк.",
+    "ttl_30s": "30 с",
+    "ttl_5m": "5 хв",
+    "ttl_1h": "1 год",
+    "ttl_24h": "24 год",
+    "ttl_7d": "7 днів",
+    "record_voice": "Записати голосове",
+    "attach": "Прикріпити файл"
   },
   "message": {
     "deleted": "Повідомлення видалено",
@@ -67,7 +83,32 @@
     "gif": "🎞 GIF",
     "voice_failed": "Не вдається відтворити голосове",
     "download": "Завантажити",
-    "sticker_missing": "Стікер недоступний"
+    "sticker_missing": "Стікер недоступний",
+    "actions": {
+      "reply": "Відповісти",
+      "edit": "Редагувати",
+      "copy": "Копіювати",
+      "forward": "Переслати",
+      "pin": "Закріпити",
+      "select": "Вибрати",
+      "delete": "Видалити"
+    },
+    "more_reactions": "Більше реакцій",
+    "copied": "Скопійовано",
+    "copy_failed": "Не вдалося скопіювати",
+    "reply_here": "Відповісти",
+    "react": "Реакція",
+    "new_messages": "Нові повідомлення",
+    "delete_title": "Видалити повідомлення?",
+    "delete_body": "Його буде видалено для всіх.",
+    "call": {
+      "outgoing": "{kind, select, video {Вихідний відеодзвінок} other {Вихідний дзвінок}}",
+      "incoming": "{kind, select, video {Вхідний відеодзвінок} other {Вхідний дзвінок}}",
+      "cancelled": "{kind, select, video {Скасований відеодзвінок} other {Скасований дзвінок}}",
+      "missed": "{kind, select, video {Пропущений відеодзвінок} other {Пропущений дзвінок}}",
+      "declined": "{kind, select, video {Відхилений відеодзвінок} other {Відхилений дзвінок}}",
+      "busy": "Лінія зайнята"
+    }
   },
   "search": {
     "placeholder": "Пошук по повідомленнях...",
@@ -574,5 +615,54 @@
     "empty": "Поки немає друзів. Знайдіть людей через пошук угорі.",
     "search": "Пошук людей",
     "title": "Контакти"
+  },
+  "toast": {
+    "open_chat_failed": "Не вдалося відкрити чат"
+  },
+  "select": {
+    "count": "Вибрано: {count}",
+    "cap": "Не більше 30 повідомлень",
+    "forward": "Переслати",
+    "delete": "Видалити",
+    "cancel": "Скасувати вибір",
+    "not_yours": "Видаляти можна лише свої повідомлення",
+    "delete_title": "Видалити повідомлень: {count}?",
+    "delete_body": "Їх буде видалено для всіх.",
+    "delete_failed": "Не видалено {failed} з {total}",
+    "forward_failed": "Не переслано {failed} з {total}",
+    "select_message": "Вибрати повідомлення"
+  },
+  "chatHeader": {
+    "back": "Назад",
+    "open_profile": "Відкрити профіль",
+    "audio_call": "Аудіо дзвінок",
+    "video_call": "Відео дзвінок",
+    "search": "Пошук",
+    "more": "Більше",
+    "media": "Медіафайли",
+    "profile": "Профіль",
+    "online": "в мережі",
+    "members": "Учасників: {count}",
+    "subscribers": "Підписників: {count}",
+    "saved": "Збережене",
+    "saved_sub": "Ваш особистий архів",
+    "pinned": "Закріплене повідомлення",
+    "pinned_n": "Закріплено #{n} з {total}",
+    "next_pinned": "Наступне закріплене",
+    "untitled": "Чат"
+  },
+  "avatarCrop": {
+    "title": "Оновити фото",
+    "close": "Закрити",
+    "drop": "Перетягніть фото або",
+    "choose": "оберіть файл",
+    "formats": "JPEG, PNG, WebP · до 5 МБ",
+    "hint": "Перетягуйте та масштабуйте фото",
+    "zoom_out": "Зменшити",
+    "zoom_in": "Збільшити",
+    "zoom": "Масштаб",
+    "other": "Обрати інше фото",
+    "cancel": "Скасувати",
+    "save": "Зберегти"
   }
 }

@@ -3,7 +3,7 @@
 import type { Ttl } from '@/src/lib/v4/payload';
 import { RefObject, useState, useRef, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Send, Paperclip, Mic, Loader2, X, WifiOff, Calendar, Timer, Forward, ChevronLeft, ShieldOff, Mail, CheckCircle2 } from 'lucide-react';
+import { Send, Paperclip, Mic, Loader2, X, WifiOff, Calendar, Timer, Forward, ChevronLeft, ShieldOff, Mail, CheckCircle2, Check, Pencil } from 'lucide-react';
 import { VoiceRecorder }  from '@/src/components/chat/VoiceRecorder';
 import { ScheduleModal }  from '@/src/components/chat/ScheduleModal';
 import { MediaPicker }    from '@/src/components/chat/MediaPicker';
@@ -42,6 +42,9 @@ interface Props {
     notifyTyping:      () => void;
     onSendGif?:        (gifId: string, ttl?: Ttl) => void;
     onSendSticker?:    (sticker: Sticker, ttl?: Ttl) => void;
+    /** Editing a message in the input (spec §10): an edit bar above it, the send button saves. */
+    editing?:          { messageId: number; original: string } | null;
+    onCancelEdit?:     () => void;
 }
 
 export function ChatInput({
@@ -50,7 +53,7 @@ export function ChatInput({
                               uploadProgress = null, uploadError = null, isOnline, socketConnected, offlineQueueCount,
                               fileInputRef, inputRef, onInputChange, onSubmit, onFileSelect, onSendVoice, onCancelUpload,
                               onClearError, onSetReplyTo, onSetShowVoice, notifyTyping,
-                              onSendGif, onSendSticker,
+                              onSendGif, onSendSticker, editing = null, onCancelEdit,
                           }: Readonly<Props>) {
     const t = useTranslations('input');
     const tMsg = useTranslations('message');
@@ -59,7 +62,6 @@ export function ChatInput({
     const [showGifPicker,        setShowGifPicker]        = useState(false);
     const [destructAfterSeconds, setDestructAfterSeconds] = useState<Ttl | null>(null);
     const ttl = destructAfterSeconds ?? undefined;
-    const [focused,              setFocused]              = useState(false);
     // Mobile long-press menu
     const [showMobileMenu, setShowMobileMenu] = useState(false);
     const [mobilePage,     setMobilePage]     = useState<'main' | 'destruct'>('main');
@@ -97,6 +99,7 @@ export function ChatInput({
         // Only intercept left-button / touch
         if (e.button !== undefined && e.button !== 0) return;
         didLongPress.current = false;
+        if (editing) return; // saving an edit has no schedule / self-destruct menu
         longPressRef.current = setTimeout(() => {
             didLongPress.current = true;
             navigator.vibrate?.(25);
@@ -121,12 +124,12 @@ export function ChatInput({
 
     // The values are exactly payload.ts TTLS: the server rejects anything else.
     const DESTRUCT_OPTIONS: Array<{ label: string; value: Ttl | null }> = [
-        { label: 'Off',    value: null },
-        { label: '30 sec', value: 30 },
-        { label: '5 min',  value: 300 },
-        { label: '1 hr',   value: 3600 },
-        { label: '24 hr',  value: 86400 },
-        { label: '7 days', value: 604800 },
+        { label: t('ttl_off'), value: null },
+        { label: t('ttl_30s'), value: 30 },
+        { label: t('ttl_5m'),  value: 300 },
+        { label: t('ttl_1h'),  value: 3600 },
+        { label: t('ttl_24h'), value: 86400 },
+        { label: t('ttl_7d'),  value: 604800 },
     ];
     const destructLabel = destructAfterSeconds
         ? DESTRUCT_OPTIONS.find(o => o.value === destructAfterSeconds)?.label
@@ -137,8 +140,8 @@ export function ChatInput({
     const isOffline = !isOnline || !socketConnected;
 
     return (
-        <div className="shrink-0 relative"
-             style={{ background: 'var(--bg-surface)', borderTop: '1px solid var(--border)' }}>
+        <div className="shrink-0 relative z-20 md:max-w-[704px] md:w-full md:mx-auto" data-swipe-ignore
+             style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
 
             {/* ── Offline banner ── */}
             {isOffline && (
@@ -209,6 +212,22 @@ export function ChatInput({
                 </div>
             )}
 
+            {/* ── Edit bar ── */}
+            {editing && (
+                <div className="px-5 py-2 flex items-center gap-2.5 slide-up" style={{ borderBottom: '1px solid var(--border)' }}>
+                    <Pencil size={14} className="shrink-0" style={{ color: 'var(--highlight)' }} />
+                    <div className="w-0.5 h-7 rounded-full shrink-0" style={{ background: 'var(--highlight)' }} />
+                    <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-medium" style={{ color: 'var(--highlight)' }}>{t('editing')}</p>
+                        <p className="text-[11px] truncate" style={{ color: 'var(--text-3)' }}>{editing.original}</p>
+                    </div>
+                    <button type="button" onClick={onCancelEdit} aria-label={t('cancel_edit')}
+                            className="cursor-pointer ml-auto shrink-0 p-1" style={{ color: 'var(--text-3)' }}>
+                        <X size={14} />
+                    </button>
+                </div>
+            )}
+
             {/* ── Reply / Pending Forward / Destruct banners ── */}
             {(replyTo || destructLabel) && (
                 <div className="px-5 py-2 flex flex-col gap-1.5 slide-up"
@@ -219,7 +238,7 @@ export function ChatInput({
                             <div className="w-0.5 h-7 rounded-full shrink-0" style={{ background: 'var(--accent)' }} />
                             <div className="min-w-0 flex-1">
                                 <p className="text-[11px] font-medium" style={{ color: 'var(--accent-bright)' }}>
-                                    {replyTo.sender?.nickname ?? 'Користувач'}
+                                    {replyTo.sender?.nickname ?? t('unknown_sender')}
                                 </p>
                                 <p className="text-[11px] truncate" style={{ color: 'var(--text-3)' }}>
                                     {replyTo.deletedAt ? tMsg('deleted') : replyTo.content || tMsg('file')}
@@ -259,7 +278,7 @@ export function ChatInput({
             ) : showVoice && onSendVoice ? (
                 <VoiceRecorder onSend={(b, w, d, m) => onSendVoice(b, w, d, m, ttl)} onCancel={() => onSetShowVoice?.(false)} />
             ) : canPost ? (
-                <form onSubmit={handleSend} className="px-3 pt-2 pb-3 md:px-4 md:pt-3 md:pb-4">
+                <form onSubmit={handleSend} className="px-2 pt-1.5 pb-2 md:px-0 md:pb-3">
                     {richContent && fileInputRef && onFileSelect && (<>
                     {/* Hidden file input */}
                     <input
@@ -274,48 +293,31 @@ export function ChatInput({
                     />
                     </>)}
 
-                    <div
-                        className="flex items-end gap-2 rounded-[18px] px-2 transition-all duration-200"
-                        style={{
-                            background: 'rgba(255,255,255,0.035)',
-                            border: focused ? '1px solid var(--border-accent)' : '1px solid rgba(255,255,255,0.08)',
-                        }}
-                    >
+                    {/* Phone: round attach + text pill + round mic/send, each its own glass (Telegram iOS).
+                        Desktop: one 48 px bar with the buttons inside (Telegram Web). */}
+                    <div className="glass-md flex items-end gap-1.5 md:gap-1 md:rounded-[24px] md:p-1">
 
                     {/* Attachment button */}
                     {richContent && fileInputRef && <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         disabled={uploadProgress != null}
-                        className="w-8 h-8 rounded-xl flex items-center justify-center cursor-pointer transition-all duration-150 shrink-0 disabled:opacity-40 my-2 ml-1"
-                        style={{ color: 'var(--text-3)' }}
-                        onMouseEnter={e => {
-                            (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)';
-                            (e.currentTarget as HTMLElement).style.color = 'var(--text-2)';
-                        }}
-                        onMouseLeave={e => {
-                            (e.currentTarget as HTMLElement).style.background = 'transparent';
-                            (e.currentTarget as HTMLElement).style.color = 'var(--text-3)';
-                        }}
+                        aria-label={t('attach')}
+                        className="glass-sm w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors duration-150 shrink-0 disabled:opacity-40 text-[var(--text-2)] md:text-[var(--text-3)] hover:text-[var(--text-1)]"
                     >
                         {uploadProgress != null
-                            ? <Loader2 size={16} className="animate-spin" style={{ color: 'var(--accent)' }} />
-                            : <Paperclip size={16} />
+                            ? <Loader2 size={20} className="animate-spin" style={{ color: 'var(--accent)' }} />
+                            : <Paperclip size={20} />
                         }
                     </button>}
 
                     {/* Text input + desktop-only inline tools */}
-                    <div
-                        className="flex-1 flex items-end px-1 gap-1"
-                        style={{ minHeight: '44px' }}
-                    >
+                    <div className="glass-sm flex-1 min-w-0 flex items-end gap-1 min-h-10 rounded-[20px] pl-3.5 pr-1.5 md:pl-1 md:pr-0">
                         <textarea
                             ref={inputRef}
                             value={inputValue}
                             rows={1}
                             onChange={e => { onInputChange(e.target.value); notifyTyping(); }}
-                            onFocus={() => setFocused(true)}
-                            onBlur={() => setFocused(false)}
                             onKeyDown={e => {
                                 if (e.key === 'Enter' && !e.shiftKey) {
                                     e.preventDefault();
@@ -323,16 +325,16 @@ export function ChatInput({
                                 }
                             }}
                             placeholder={t('placeholder')}
-                            className="flex-1 bg-transparent outline-none py-3 min-w-0 resize-none"
+                            className="flex-1 bg-transparent outline-none py-2 min-w-0 resize-none text-[16px]"
                             style={{
-                                color: 'var(--text-1)', caretColor: 'var(--accent)', fontSize: '14px',
+                                color: 'var(--text-1)', caretColor: 'var(--accent)',
                                 maxHeight: '160px', overflowY: 'auto', lineHeight: '1.5',
                             }}
                         />
 
                         {/* ── Media picker (GIF + Stickers) ── */}
                         {richContent && (onSendGif || onSendSticker) && (
-                            <div className="relative flex shrink-0 mb-2">
+                            <div className="relative flex shrink-0 mb-1.5">
                                 <button
                                     type="button"
                                     onClick={() => { setShowGifPicker(v => !v); setShowDestructPicker(false); }}
@@ -372,7 +374,7 @@ export function ChatInput({
                         <button
                             type="button"
                             onClick={() => setShowScheduleModal(true)}
-                            className="hidden md:flex w-7 h-7 mb-2 rounded-lg items-center justify-center cursor-pointer transition-all duration-150 shrink-0"
+                            className="hidden md:flex w-7 h-7 mb-1.5 rounded-lg items-center justify-center cursor-pointer transition-all duration-150 shrink-0"
                             style={{ color: 'var(--text-3)' }}
                             title={t('schedule')}
                             onMouseEnter={e => {
@@ -387,7 +389,7 @@ export function ChatInput({
                             <Calendar size={14} />
                         </button>
 
-                        {richContent && <div className="hidden md:block relative mb-2">
+                        {richContent && <div className="hidden md:block relative mb-1.5">
                             <button
                                 type="button"
                                 onClick={() => setShowDestructPicker(v => !v)}
@@ -448,7 +450,7 @@ export function ChatInput({
                     </div>
 
                     {/* ── Send / Mic / Long-press menu ── */}
-                    <div className="relative shrink-0 my-2 mr-1">
+                    <div className="relative shrink-0">
                         {/* Mobile long-press popup */}
                         {showMobileMenu && (
                             <>
@@ -582,39 +584,25 @@ export function ChatInput({
                                 onPointerCancel={onSendPointerCancel}
                                 onPointerLeave={onSendPointerCancel}
                                 disabled={!canSend}
-                                className="w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-all duration-150 active:scale-95 disabled:opacity-40 select-none"
-                                style={{ background: 'var(--accent)', touchAction: 'none' }}
-                                onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = '#9060ff'}
-                                onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'var(--accent)'}
+                                aria-label={editing ? t('save_edit') : t('send')}
+                                className="star-fill w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-transform duration-150 active:scale-90 disabled:opacity-40 select-none shrink-0"
+                                style={{ touchAction: 'none' }}
                             >
-                                <Send size={15} className="text-white ml-0.5" />
+                                {editing ? <Check size={18} className="text-white" /> : <Send size={17} className="text-white ml-0.5" />}
                             </button>
                         ) : richContent && onSetShowVoice ? (
                             <button
                                 type="button"
                                 onClick={() => { if (!justSentRef.current) onSetShowVoice(true); }}
                                 disabled={uploadProgress != null}
-                                className="w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-all duration-150 shrink-0 disabled:opacity-40"
-                                style={{
-                                    background: 'rgba(255,255,255,0.04)',
-                                    border: '1px solid var(--border)',
-                                    color: 'var(--text-3)',
-                                }}
-                                onMouseEnter={e => {
-                                    (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.07)';
-                                    (e.currentTarget as HTMLElement).style.color = 'var(--text-2)';
-                                }}
-                                onMouseLeave={e => {
-                                    (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.04)';
-                                    (e.currentTarget as HTMLElement).style.color = 'var(--text-3)';
-                                }}
+                                aria-label={t('record_voice')}
+                                className="glass-sm w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors duration-150 shrink-0 disabled:opacity-40 text-[var(--text-2)] md:text-[var(--text-3)] md:bg-white/[0.06] hover:text-[var(--text-1)] md:hover:bg-white/10"
                             >
-                                <Mic size={16} />
+                                <Mic size={20} />
                             </button>
                         ) : (
-                            <button type="button" disabled
-                                    className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 opacity-40"
-                                    style={{ background: 'var(--accent)' }}>
+                            <button type="button" disabled aria-label={editing ? t('save_edit') : t('send')}
+                                    className="star-fill w-10 h-10 rounded-full flex items-center justify-center shrink-0 opacity-40">
                                 <Send size={15} className="text-white ml-0.5" />
                             </button>
                         )}
