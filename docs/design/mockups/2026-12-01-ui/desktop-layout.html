@@ -1,0 +1,122 @@
+<style>
+  .dk{width:1060px;height:620px;margin:16px auto 0;border-radius:14px;position:relative;overflow:hidden;color:#fff;
+      box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 1px #333;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+  .dk svg.wp{position:absolute;inset:0;width:100%;height:100%}
+  .glass{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10);background:rgba(40,28,70,.55)}
+  .side{position:absolute;top:8px;left:8px;bottom:8px;width:300px;border-radius:16px;background:rgba(20,14,38,.92);border:1px solid rgba(255,255,255,.07)}
+  .sh{display:flex;gap:6px;align-items:center;padding:8px}
+  .ib{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;background:rgba(255,255,255,.06)}
+  .search{flex:1;height:32px;border-radius:999px;background:rgba(255,255,255,.06);display:flex;align-items:center;padding-left:12px;font-size:12.5px;color:rgba(255,255,255,.45)}
+  .folders{display:flex;gap:6px;font-size:11.5px;padding:0 8px 6px}
+  .folders span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06)}
+  .folders span.on{background:linear-gradient(135deg,#8b5cf6,#c084fc)}
+  .row{display:flex;gap:9px;padding:5px 8px;margin:0 4px;align-items:center;border-radius:12px}
+  .row.sel{background:linear-gradient(135deg,rgba(139,92,246,.55),rgba(192,132,252,.45))}
+  .row .a{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;position:relative}
+  .row .a .on{position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:#34d399;border:2px solid #140e26}
+  .row .m{flex:1;min-width:0}
+  .row .l1{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+  .row .l1 small{font-weight:400;font-size:10.5px;opacity:.55}
+  .row .l2{display:flex;justify-content:space-between;font-size:12px;opacity:.6;white-space:nowrap}
+  .row .l2 span{overflow:hidden;text-overflow:ellipsis}
+  .badge{background:#ff7aa8;border-radius:999px;font-size:10px;padding:0 6px;font-weight:700}
+  .fab{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ffb86b,#ff7aa8);display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 6px 20px rgba(255,122,168,.4)}
+  .owlf{position:absolute;left:14px;bottom:16px;font-size:11px;opacity:.45}
+  .main{position:absolute;top:0;bottom:0;left:316px;right:0}
+  .col{position:absolute;top:8px;bottom:8px;left:50%;transform:translateX(-50%);width:640px}
+  .hdr{position:absolute;top:0;left:0;right:0;height:48px;border-radius:16px;display:flex;align-items:center;gap:10px;padding:0 12px}
+  .hdr .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ffb86b,#ff6fa8);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .hdr .n{flex:1;line-height:1.2}.hdr .n b{font-size:14px}.hdr .n span{display:block;font-size:11px;color:#a5f3c8}
+  .hdr .x{opacity:.75;font-size:15px;margin-left:10px}
+  .pin{position:absolute;top:54px;left:0;right:0;height:38px;border-radius:14px;display:flex;align-items:center;padding:0 12px;font-size:12px;gap:8px}
+  .pin i{font-style:normal;color:#ffcf7a;font-weight:600}
+  .msgs{position:absolute;top:100px;left:0;right:0;bottom:58px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+  .b{max-width:70%;padding:6px 11px 5px;font-size:13.5px;line-height:1.35;position:relative}
+  .b .t{font-size:10px;opacity:.6;margin-left:10px;float:right;margin-top:6px}
+  .me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#8b5cf6,#c084fc)}
+  .them{align-self:flex-start;border-radius:16px 16px 16px 4px;background:rgba(44,34,74,.92)}
+  .q{border-left:3px solid #ffd9a0;border-radius:6px;padding:3px 8px;margin-bottom:4px;font-size:12px;background:rgba(255,255,255,.12)}
+  .q b{display:block}
+  .day{align-self:center;font-size:11px;padding:3px 10px;border-radius:999px;margin:4px 0}
+  .hov{position:absolute;right:-74px;top:50%;margin-top:-14px;display:flex;gap:4px}
+  .hov span{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .react{position:absolute;left:8px;bottom:-12px;font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(30,22,54,.95);border:1px solid rgba(255,255,255,.12)}
+  .bar{position:absolute;bottom:0;left:0;right:0;display:flex;gap:8px}
+  .inp{flex:1;height:46px;border-radius:999px;display:flex;align-items:center;padding:0 16px;font-size:13.5px;color:rgba(255,255,255,.5);gap:12px}
+  .inp .sp{flex:1}
+  .send{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#ffb86b,#ff7aa8);display:flex;align-items:center;justify-content:center;font-size:16px}
+  .ctx{position:absolute;left:250px;top:300px;width:200px;border-radius:14px;overflow:hidden;font-size:13px;background:rgba(30,22,54,.95)}
+  .ctx .r{display:flex;gap:6px;padding:8px 10px;font-size:17px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .ctx div.i{padding:8px 14px;display:flex;justify-content:space-between}
+  .ctx div.i span{opacity:.45;font-size:11px}
+  .ctx div.d{color:#ff6b8b}
+  .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1060px;margin:18px auto 0;font-size:13px}
+  .notes h4{margin:0 0 4px}.notes p{margin:0;opacity:.75}
+</style>
+
+<h2>Десктоп (палітра A · Сутінки)</h2>
+<p class="subtitle">Плаваюча ліва панель зі щільним списком. Чат на шпалерах займає всю ширину, а повідомлення зібрані в центральну колонку, щоб на широкому моніторі рядки не розтягувались. Правий клік по повідомленню відкриває меню.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="motif" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3">
+      <path d="M20 8 L22 16 L30 18 L22 20 L20 28 L18 20 L10 18 L18 16 Z"/>
+      <path d="M78 14 a12 12 0 1 0 12 16 a9 9 0 1 1 -12 -16 z"/>
+      <rect x="44" y="58" width="16" height="13" rx="3"/><path d="M47 58 v-4 a5 5 0 0 1 10 0 v4"/>
+      <path d="M96 64 q14 -16 4 -30 q-14 10 -4 30 z M96 64 l-6 8"/>
+      <circle cx="8" cy="62" r="1.4"/><circle cx="66" cy="20" r="1.2"/><circle cx="112" cy="96" r="1.4"/>
+      <path d="M30 96 l1 4 l4 1 l-4 1 l-1 4 l-1 -4 l-4 -1 l4 -1 z"/>
+      <circle cx="70" cy="104" r="4"/><circle cx="80" cy="104" r="4"/><path d="M73 98 l-3 -4 M77 98 l3 -4 M75 108 l0 2"/>
+    </g>
+    <pattern id="pA" width="120" height="120" patternUnits="userSpaceOnUse"><use href="#motif" stroke="#c9a7ff" opacity=".13"/></pattern>
+    <radialGradient id="gA" cx="85%" cy="0%" r="120%"><stop offset="0" stop-color="#3a2466"/><stop offset=".55" stop-color="#1a1233"/><stop offset="1" stop-color="#0d0a1c"/></radialGradient>
+  </defs>
+</svg>
+
+<div class="dk">
+  <svg class="wp"><rect width="100%" height="100%" fill="url(#gA)"/><rect width="100%" height="100%" fill="url(#pA)"/></svg>
+
+  <div class="side">
+    <div class="sh"><div class="ib">☰</div><div class="search">🔍 Пошук людей і чатів</div></div>
+    <div class="folders"><span class="on">Усі 3</span><span>Особисті</span><span>Групи</span><span>Канали</span></div>
+    <div class="row sel"><div class="a" style="background:linear-gradient(135deg,#ffb86b,#ff6fa8)">Б<span class="on"></span></div><div class="m"><div class="l1">Боб <small>19:04</small></div><div class="l2"><span>а теми можна міняти?</span></div></div></div>
+    <div class="row"><div class="a" style="background:linear-gradient(135deg,#8b5cf6,#5eead4)">Д</div><div class="m"><div class="l1">Друзі з універу <small>18:40</small></div><div class="l2"><span>Аліса: 📷 Фото</span><b class="badge">14</b></div></div></div>
+    <div class="row"><div class="a" style="background:linear-gradient(135deg,#c084fc,#ffb86b)">⭐</div><div class="m"><div class="l1">Збережене <small>вчора</small></div><div class="l2"><span>🎤 Голосове · 0:42</span></div></div></div>
+    <div class="row"><div class="a" style="background:linear-gradient(135deg,#38bdf8,#8b5cf6)">#</div><div class="m"><div class="l1">Новини Vesper <small>пн</small></div><div class="l2"><span>Нова тема «Північ» уже доступна</span></div></div></div>
+    <div class="row"><div class="a" style="background:linear-gradient(135deg,#fb923c,#e11d74)">К</div><div class="m"><div class="l1">Катя <small>пн</small></div><div class="l2"><span>✓✓ до зустрічі!</span></div></div></div>
+    <div class="row"><div class="a" style="background:linear-gradient(135deg,#5eead4,#3b82f6)">М</div><div class="m"><div class="l1">Марко <small>нд</small></div><div class="l2"><span>📎 report.pdf</span></div></div></div>
+    <div class="row"><div class="a" style="background:linear-gradient(135deg,#ff6fa8,#8b5cf6)">С</div><div class="m"><div class="l1">Сім'я <small>сб</small></div><div class="l2"><span>Мама: не забудь шапку 🧣</span><b class="badge">1</b></div></div></div>
+    <div class="row"><div class="a" style="background:linear-gradient(135deg,#facc15,#fb923c)">О</div><div class="m"><div class="l1">Оля <small>пт</small></div><div class="l2"><span>✓✓ дякую!</span></div></div></div>
+    <div class="row"><div class="a" style="background:linear-gradient(135deg,#a78bfa,#38bdf8)">Т</div><div class="m"><div class="l1">Тарас <small>чт</small></div><div class="l2"><span>гоу в суботу?</span></div></div></div>
+    <div class="owlf">🦉 захищено наскрізним шифруванням</div>
+    <div class="fab">✎</div>
+  </div>
+
+  <div class="main"><div class="col">
+    <div class="hdr glass"><div class="av">Б</div><div class="n"><b>Боб</b><span>в мережі</span></div><span class="x">🔍</span><span class="x">📞</span><span class="x">🎥</span><span class="x">⋮</span></div>
+    <div class="pin glass">📌 <div><i>Закріплене</i> · зустрічаємось о 19:00 біля фонтану</div></div>
+    <div class="msgs">
+      <div class="day glass">Сьогодні</div>
+      <div class="b them">привіт! ти вже бачив новий Vesper?<span class="t">19:02</span></div>
+      <div class="b me"><div class="q"><b>Боб</b>ти вже бачив новий Vesper?</div>так, сова тепер стереже ключі 🦉<span class="t">19:03 ✓✓</span><span class="react">❤️ 1</span></div>
+      <div style="height:8px"></div>
+      <div class="b me">і теми як вечірнє небо<span class="t">19:03 ✓✓</span></div>
+      <div class="b them">а теми можна міняти?<span class="t">19:04</span><span class="hov"><span class="glass">↩</span><span class="glass">🙂</span></span></div>
+    </div>
+    <div class="bar">
+      <div class="inp glass">📎<span class="sp">Повідомлення</span>🙂</div>
+      <div class="send">🎤</div>
+    </div>
+  </div></div>
+
+  <div class="ctx glass">
+    <div class="r">❤️ 😂 👍 🔥 😮 <span style="font-size:13px;opacity:.6;align-self:center">＋</span></div>
+    <div class="i">Відповісти <span>R</span></div><div class="i">Копіювати <span>Ctrl+C</span></div><div class="i">Переслати</div><div class="i">Закріпити</div><div class="i">Вибрати</div><div class="i d">Видалити <span>Del</span></div>
+  </div>
+</div>
+
+<div class="notes">
+  <div><h4>Ліва панель</h4><p>Плаваюча картка з тією ж щільністю, що й на телефоні. ☰ відкриває меню з контактами, налаштуваннями й темами (окремих вкладок, як на телефоні, тут немає). Ширину можна тягнути мишкою.</p></div>
+  <div><h4>Чат</h4><p>Шапка, закріплене й поле вводу плавають над шпалерами. Повідомлення в колонці ~640px. Наведеш мишку на бульбашку — з'являться ↩ і 🙂. Подвійний клік — відповісти.</p></div>
+  <div><h4>Профіль / медіа</h4><p>Клік на шапку відкриває профіль праворуч окремою плаваючою панеллю. Колонка повідомлень при цьому зсувається, а не перекривається.</p></div>
+</div>

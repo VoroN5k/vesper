@@ -1,0 +1,22 @@
+[workspace]
+members = ["core", "wasm"]
+resolver = "2"
+
+[workspace.dependencies]
+x25519-dalek  = { version = "2",    features = ["static_secrets", "serde"] }
+ed25519-dalek = { version = "2",    features = ["serde", "rand_core"] }
+aes-gcm       = { version = "0.10", features = ["getrandom"] }
+hkdf          = "0.12"
+sha2          = "0.10"
+hmac          = "0.12"
+serde         = { version = "1",    features = ["derive"] }
+zeroize       = { version = "1",    features = ["derive"] }
+rand_core     = { version = "0.6",  features = ["getrandom"] }
+thiserror     = "2"
+
+# Applies to every member; tuned for the browser WASM bundle.
+[profile.release]
+opt-level     = "z"     # optimise for size (download size matters in the browser)
+lto           = true    # link-time optimisation across all dependencies
+codegen-units = 1       # better optimisation at the cost of build time
+panic         = "abort" # no unwinding machinery in the WASM binary

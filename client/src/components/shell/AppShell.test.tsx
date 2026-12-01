@@ -1,0 +1,169 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import en from '@/messages/en.json';
+import type { Conversation } from '@/src/types/conversation.types';
+import type { NavState } from '@/src/lib/ui/navState';
+import { AppShell } from './AppShell';
+import { TabBar } from './TabBar';
+import { useHeaderSlot } from './DesktopPanel';
+
+// Controllable matchMedia: `desktop` decides whether (min-width: 768px) matches.
+let desktop = false;
+const listeners = new Set<() => void>();
+beforeEach(() => {
+    desktop = false;
+    listeners.clear();
+    vi.stubGlobal('matchMedia', (query: string) => ({
+        get matches() { return query.includes('min-width: 768px') ? desktop : false; },
+        media: query,
+        addEventListener: (_: string, cb: () => void) => listeners.add(cb),
+        removeEventListener: (_: string, cb: () => void) => listeners.delete(cb),
+        addListener: (cb: () => void) => listeners.add(cb),
+        removeListener: (cb: () => void) => listeners.delete(cb),
+    }));
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+function setDesktop(v: boolean) {
+    desktop = v;
+    act(() => { listeners.forEach(cb => cb()); });
+}
+
+const conv = { id: 5, name: 'Bob' } as Conversation;
+
+// A screen header: on desktop it hosts the ☰ menu button.
+function ListStub() {
+    return <div>{useHeaderSlot()}CHAT LIST</div>;
+}
+
+function renderShell(nav: NavState, openConv: Conversation | null, onNavigate = vi.fn()) {
+    return render(
+        <NextIntlClientProvider locale="en" messages={en}>
+            <AppShell
+                nav={nav} onNavigate={onNavigate} onBack={vi.fn()} openConv={openConv}
+                pendingRequestsCount={0} unreadTotal={0}
+                renderChatList={() => <ListStub />}
+                renderContacts={() => <div>CONTACTS</div>}
+                renderSettings={() => <div>SETTINGS</div>}
+                renderChat={(c) => <div>CHAT {c.name}</div>}
+                renderEmptyChat={() => <div>EMPTY</div>}
+            />
+        </NextIntlClientProvider>,
+    );
+}
+
+describe('AppShell', () => {
+    it('mobile list shows the list and the tab bar', () => {
+        renderShell({ tab: 'chats', convId: null, section: null }, null);
+        expect(screen.queryByText('CHAT LIST')).not.toBeNull();
+        expect(screen.queryByRole('navigation')).not.toBeNull();
+    });
+
+    it('mobile open chat shows the chat without the tab bar', () => {
+        renderShell({ tab: 'chats', convId: 5, section: null }, conv);
+        expect(screen.queryByText('CHAT Bob')).not.toBeNull();
+        expect(screen.queryByRole('navigation')).toBeNull();
+    });
+
+    it('desktop shows the list and the chat side by side', () => {
+        desktop = true;
+        renderShell({ tab: 'chats', convId: 5, section: null }, conv);
+        expect(screen.queryByText('CHAT LIST')).not.toBeNull();
+        expect(screen.queryByText('CHAT Bob')).not.toBeNull();
+    });
+
+    it('desktop without an open chat shows the empty chat', () => {
+        desktop = true;
+        renderShell({ tab: 'contacts', convId: null, section: null }, null);
+        expect(screen.queryByText('CONTACTS')).not.toBeNull();
+        expect(screen.queryByText('EMPTY')).not.toBeNull();
+    });
+
+    it('crossing the breakpoint keeps the open chat', () => {
+        renderShell({ tab: 'chats', convId: 5, section: null }, conv);
+        expect(screen.queryByText('CHAT Bob')).not.toBeNull();
+        setDesktop(true);
+        expect(screen.queryByText('CHAT Bob')).not.toBeNull();
+        setDesktop(false);
+        expect(screen.queryByText('CHAT Bob')).not.toBeNull();
+    });
+
+    it('desktop settings tab keeps the open chat on the right', () => {
+        desktop = true;
+        renderShell({ tab: 'settings', convId: 5, section: null }, conv);
+        expect(screen.queryByText('SETTINGS')).not.toBeNull();
+        expect(screen.queryByText('CHAT Bob')).not.toBeNull();
+    });
+
+    it('desktop ☰ → Contacts keeps the open chat', () => {
+        desktop = true;
+        const onNavigate = vi.fn();
+        renderShell({ tab: 'chats', convId: 5, section: null }, conv, onNavigate);
+        fireEvent.click(screen.getByRole('button', { name: en.shell.menu }));
+        fireEvent.click(screen.getByRole('menuitem', { name: new RegExp(en.shell.tabs.contacts) }));
+        expect(onNavigate).toHaveBeenCalledWith({ tab: 'contacts', convId: 5, section: null });
+    });
+
+    it('mobile open chat over the settings tab shows the chat', () => {
+        renderShell({ tab: 'settings', convId: 5, section: null }, conv);
+        expect(screen.queryByText('CHAT Bob')).not.toBeNull();
+        expect(screen.queryByRole('navigation')).toBeNull();
+    });
+
+    it('desktop panel can be resized with the keyboard and remembers the width', () => {
+        desktop = true;
+        localStorage.removeItem('vesper-sidebar-width');
+        renderShell({ tab: 'chats', convId: null, section: null }, null);
+        const handle = screen.getByRole('separator');
+        expect(handle.getAttribute('tabindex')).toBe('0');
+        expect(handle.getAttribute('aria-valuenow')).toBe('300');
+        expect(handle.getAttribute('aria-valuemin')).toBe('260');
+        expect(handle.getAttribute('aria-valuemax')).toBe('420');
+        fireEvent.keyDown(handle, { key: 'ArrowRight' });
+        expect(handle.getAttribute('aria-valuenow')).toBe('316');
+        expect(localStorage.getItem('vesper-sidebar-width')).toBe('316');
+        fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+        expect(handle.getAttribute('aria-valuenow')).toBe('300');
+    });
+
+    it('mobile settings tab shows settings', () => {
+        renderShell({ tab: 'settings', convId: null, section: null }, null);
+        expect(screen.queryByText('SETTINGS')).not.toBeNull();
+    });
+});
+
+describe('TabBar', () => {
+    function renderBar(pending: number, unread: number) {
+        return render(
+            <NextIntlClientProvider locale="en" messages={en}>
+                <TabBar tab="chats" pendingRequestsCount={pending} unreadTotal={unread} onSelect={vi.fn()} />
+            </NextIntlClientProvider>,
+        );
+    }
+
+    it('has three tabs in order', () => {
+        renderBar(0, 0);
+        const labels = screen.getAllByRole('button').map(b => b.textContent);
+        expect(labels[0]).toContain('Contacts');
+        expect(labels[1]).toContain('Chats');
+        expect(labels[2]).toContain('Settings');
+    });
+
+    it('badges: pending requests on Contacts, unread on Chats, hidden at 0, 99+ above 99', () => {
+        renderBar(3, 150);
+        const [contacts, chats, settings] = screen.getAllByRole('button');
+        expect(contacts.textContent).toContain('3');
+        expect(chats.textContent).toContain('99+');
+        expect(settings.textContent).toBe('Settings');
+        cleanup();
+        renderBar(0, 0);
+        expect(screen.getAllByRole('button')[0].textContent).toBe('Contacts');
+    });
+
+    it('marks the active tab', () => {
+        renderBar(0, 0);
+        expect(screen.getAllByRole('button')[1].getAttribute('aria-current')).toBe('page');
+    });
+});

@@ -1,0 +1,19 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+target/
+pkg/
+*.tsbuildinfo
+next-env.d.ts
+
+# generated WASM (built from crypto/wasm)
+client/src/wasm/
+client/public/wasm/
+
+# local files
+.env
+.env.*
+!.env.example
+.idea/
+.DS_Store

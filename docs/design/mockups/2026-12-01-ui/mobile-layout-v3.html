@@ -1,0 +1,171 @@
+<style>
+  .phones{display:flex;gap:30px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  .ph{width:300px;height:620px;border-radius:38px;position:relative;overflow:hidden;color:#fff;
+      box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 8px #111,0 0 0 9px #333;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+  .ph svg.wp{position:absolute;inset:0;width:100%;height:100%}
+  .glass{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10);background:rgba(40,28,70,.55)}
+  .pill{border-radius:999px;height:40px;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .solid{background:#140e26}
+  /* list */
+  .lhead{position:absolute;top:14px;left:10px;right:10px;display:flex;gap:6px;align-items:center}
+  .lhead .t{flex:1;font-weight:700;font-size:17px;display:flex;gap:6px;align-items:center;justify-content:center}
+  .search{position:absolute;top:62px;left:10px;right:10px;height:34px;border-radius:999px;display:flex;align-items:center;padding-left:14px;font-size:13px;color:rgba(255,255,255,.45)}
+  .folders{position:absolute;top:104px;left:10px;right:10px;display:flex;gap:6px;font-size:12px}
+  .folders span{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06)}
+  .folders span.on{background:linear-gradient(135deg,#8b5cf6,#c084fc)}
+  .list{position:absolute;top:140px;left:0;right:0;bottom:0}
+  .row{display:flex;gap:10px;padding:7px 12px;align-items:center}
+  .row .a{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;position:relative}
+  .row .a .on{position:absolute;right:1px;bottom:1px;width:11px;height:11px;border-radius:50%;background:#34d399;border:2px solid #140e26}
+  .row .m{flex:1;min-width:0;border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:9px}
+  .row .l1{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+  .row .l1 small{font-weight:400;font-size:11px;opacity:.5}
+  .row .l2{display:flex;justify-content:space-between;font-size:12.5px;opacity:.6;margin-top:2px;white-space:nowrap}
+  .row .l2 span{overflow:hidden;text-overflow:ellipsis}
+  .badge{background:#ff7aa8;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;opacity:1;font-weight:700}
+  .tabs{position:absolute;bottom:12px;left:14px;right:14px;height:58px;border-radius:999px;display:flex;justify-content:space-around;align-items:center;font-size:10.5px}
+  .tabs div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;opacity:.65}
+  .tabs div.on{opacity:1;background:rgba(255,255,255,.10);color:#ffcf7a}
+  .tabs div b{font-size:18px;font-weight:400}
+  .fab{position:absolute;right:16px;bottom:84px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#ffb86b,#ff7aa8);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 20px rgba(255,122,168,.4)}
+  /* chat */
+  .top{position:absolute;top:14px;left:10px;right:10px;display:flex;gap:6px;align-items:center}
+  .title{flex:1;flex-direction:column;line-height:1.15}
+  .title b{font-size:14px}.title span{font-size:10.5px;opacity:.6}
+  .av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .msgs{position:absolute;top:66px;left:8px;right:8px;bottom:62px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+  .b{max-width:78%;padding:6px 10px 5px;font-size:13px;line-height:1.3;position:relative}
+  .b .t{font-size:9.5px;opacity:.6;margin-left:8px;float:right;margin-top:5px}
+  .me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,#8b5cf6,#c084fc)}
+  .them{align-self:flex-start;border-radius:16px 16px 16px 4px;background:rgba(44,34,74,.92)}
+  .day{align-self:center;font-size:11px;padding:3px 10px;border-radius:999px;margin:4px 0}
+  .bar{position:absolute;bottom:12px;left:10px;right:10px;display:flex;gap:6px}
+  .ic{width:40px}
+  .inp{flex:1;justify-content:flex-start;padding-left:14px;color:rgba(255,255,255,.5)}
+  .send{width:40px;border-radius:50%;height:40px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffb86b,#ff7aa8)}
+  .swipe{transform:translateX(-46px)}
+  .replyic{position:absolute;right:-38px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:14px}
+  .replybar{position:absolute;bottom:58px;left:10px;right:10px;border-radius:16px;padding:6px 12px;font-size:11.5px;display:flex;justify-content:space-between;align-items:center}
+  .replybar i{font-style:normal;color:#ffcf7a;font-weight:600;display:block}
+  /* long press */
+  .dim{position:absolute;inset:0;background:rgba(8,5,18,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .focus{position:absolute;left:8px;right:8px;top:250px;display:flex;flex-direction:column}
+  .reacts{align-self:flex-start;display:flex;gap:6px;padding:6px 10px;border-radius:999px;font-size:20px;margin-bottom:8px}
+  .menu{align-self:flex-start;margin-top:8px;width:200px;border-radius:16px;overflow:hidden;font-size:13.5px}
+  .menu div{padding:10px 14px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06)}
+  .menu div:last-child{border:none;color:#ff6b8b}
+  .cap{text-align:center;margin-top:14px}
+  .cap h3{margin:0 0 4px}.cap p{margin:0 auto;font-size:13px;opacity:.75;max-width:300px}
+</style>
+
+<h2>Мобільна розкладка v2: щільніший список чатів</h2>
+<p class="subtitle">Список чатів став щільнішим: менші аватари, рядки, шапка й нижня панель. На екран влазить 8 чатів замість 5. Чат і меню без змін.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="motif" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3">
+      <path d="M20 8 L22 16 L30 18 L22 20 L20 28 L18 20 L10 18 L18 16 Z"/>
+      <path d="M78 14 a12 12 0 1 0 12 16 a9 9 0 1 1 -12 -16 z"/>
+      <rect x="44" y="58" width="16" height="13" rx="3"/><path d="M47 58 v-4 a5 5 0 0 1 10 0 v4"/>
+      <path d="M96 64 q14 -16 4 -30 q-14 10 -4 30 z M96 64 l-6 8"/>
+      <circle cx="8" cy="62" r="1.4"/><circle cx="66" cy="20" r="1.2"/><circle cx="112" cy="96" r="1.4"/>
+      <path d="M30 96 l1 4 l4 1 l-4 1 l-1 4 l-1 -4 l-4 -1 l4 -1 z"/>
+      <circle cx="70" cy="104" r="4"/><circle cx="80" cy="104" r="4"/><path d="M73 98 l-3 -4 M77 98 l3 -4 M75 108 l0 2"/>
+    </g>
+    <pattern id="pA" width="120" height="120" patternUnits="userSpaceOnUse"><use href="#motif" stroke="#c9a7ff" opacity=".13"/></pattern>
+    <radialGradient id="gA" cx="80%" cy="0%" r="110%"><stop offset="0" stop-color="#3a2466"/><stop offset=".55" stop-color="#1a1233"/><stop offset="1" stop-color="#0d0a1c"/></radialGradient>
+  </defs>
+</svg>
+
+<div class="phones">
+
+  <!-- 1. Chat list -->
+  <div>
+    <div class="ph solid">
+      <div class="lhead">
+        <div class="pill glass" style="width:44px;background:rgba(255,255,255,.06)">✎</div>
+        <div class="t">🦉 Vesper</div>
+        <div class="pill glass" style="width:44px;background:rgba(255,255,255,.06)">🔍</div>
+      </div>
+      <div class="search" style="background:rgba(255,255,255,.06)">🔍 Пошук людей і чатів</div>
+      <div class="folders"><span class="on">Усі 3</span><span>Особисті</span><span>Групи</span><span>Канали</span></div>
+      <div class="list">
+        <div class="row"><div class="a" style="background:linear-gradient(135deg,#ffb86b,#ff6fa8)">Б<span class="on"></span></div><div class="m"><div class="l1">Боб <small>19:04</small></div><div class="l2"><span>красиво ✨</span><b class="badge">2</b></div></div></div>
+        <div class="row"><div class="a" style="background:linear-gradient(135deg,#8b5cf6,#5eead4)">Д</div><div class="m"><div class="l1">Друзі з універу <small>18:40</small></div><div class="l2"><span>Аліса: 📷 Фото</span><b class="badge">14</b></div></div></div>
+        <div class="row"><div class="a" style="background:linear-gradient(135deg,#c084fc,#ffb86b)">⭐</div><div class="m"><div class="l1">Збережене <small>вчора</small></div><div class="l2"><span>🎤 Голосове · 0:42</span></div></div></div>
+        <div class="row"><div class="a" style="background:linear-gradient(135deg,#38bdf8,#8b5cf6)">#</div><div class="m"><div class="l1">Новини Vesper <small>пн</small></div><div class="l2"><span>Нова тема «Північ» уже доступна</span></div></div></div>
+        <div class="row"><div class="a" style="background:linear-gradient(135deg,#fb923c,#e11d74)">К</div><div class="m"><div class="l1">Катя <small>пн</small></div><div class="l2"><span>✓✓ до зустрічі!</span></div></div></div>
+        <div class="row"><div class="a" style="background:linear-gradient(135deg,#5eead4,#3b82f6)">М</div><div class="m"><div class="l1">Марко <small>нд</small></div><div class="l2"><span>📎 report.pdf</span></div></div></div>
+        <div class="row"><div class="a" style="background:linear-gradient(135deg,#ff6fa8,#8b5cf6)">С</div><div class="m"><div class="l1">Сім'я <small>сб</small></div><div class="l2"><span>Мама: не забудь шапку 🧣</span><b class="badge">1</b></div></div></div>
+        <div class="row"><div class="a" style="background:linear-gradient(135deg,#facc15,#fb923c)">О</div><div class="m"><div class="l1">Оля <small>пт</small></div><div class="l2"><span>✓✓ дякую!</span></div></div></div>
+      </div>
+      <div class="fab">✎</div>
+      <div class="tabs glass"><div><b>👥</b>Контакти</div><div class="on"><b>💬</b>Чати</div><div><b>⚙️</b>Налаштування</div></div>
+    </div>
+    <div class="cap"><h3>1 · Список чатів</h3><p>Щільні рядки, папки-фільтри, пошук людей угорі, плаваюча нижня панель з 3 вкладками. Кнопка ✎ — новий чат/група/канал.</p></div>
+  </div>
+
+  <!-- 2. Chat + swipe reply -->
+  <div>
+    <div class="ph">
+      <svg class="wp"><rect width="100%" height="100%" fill="url(#gA)"/><rect width="100%" height="100%" fill="url(#pA)"/></svg>
+      <div class="top">
+        <div class="pill glass" style="width:52px">‹ 3</div>
+        <div class="pill title glass"><b>Боб</b><span>в мережі</span></div>
+        <div class="av" style="background:linear-gradient(135deg,#ffb86b,#ff6fa8)">Б</div>
+      </div>
+      <div class="msgs">
+        <div class="day glass">Сьогодні</div>
+        <div class="b them">привіт! ти вже бачив новий Vesper?<span class="t">19:02</span></div>
+        <div class="b me">так, сова тепер стереже ключі 🦉<span class="t">19:03 ✓✓</span></div>
+        <div class="b them swipe">а теми можна міняти?<span class="t">19:04</span><span class="replyic">↩</span></div>
+      </div>
+      <div class="replybar glass"><div><i>Відповідь Бобу</i>а теми можна міняти?</div><span>✕</span></div>
+      <div class="bar">
+        <div class="pill ic glass">📎</div>
+        <div class="pill inp glass">Повідомлення</div>
+        <div class="send">🎤</div>
+      </div>
+    </div>
+    <div class="cap"><h3>2 · Чат + свайп</h3><p>Шапка й поле вводу — плаваючі пігулки, решта екрана — повідомлення. Свайп вліво по бульбашці → відповідь (з легкою вібрацією), над полем вводу з'являється цитата.</p></div>
+  </div>
+
+  <!-- 3. Long press -->
+  <div>
+    <div class="ph">
+      <svg class="wp"><rect width="100%" height="100%" fill="url(#gA)"/><rect width="100%" height="100%" fill="url(#pA)"/></svg>
+      <div class="msgs" style="top:66px">
+        <div class="b them">привіт! ти вже бачив новий Vesper?<span class="t">19:02</span></div>
+        <div class="b me">так, сова тепер стереже ключі 🦉<span class="t">19:03 ✓✓</span></div>
+      </div>
+      <div class="dim"></div>
+      <div class="focus">
+        <div class="reacts glass">❤️ 😂 👍 🔥 😮 😢 <span style="font-size:14px;opacity:.7;align-self:center">＋</span></div>
+        <div class="b them" style="transform:scale(1.04);transform-origin:left;box-shadow:0 10px 30px rgba(0,0,0,.5)">а теми можна міняти?<span class="t">19:04</span></div>
+        <div class="menu glass" style="background:rgba(30,22,54,.9)">
+          <div>Відповісти <span>↩</span></div><div>Копіювати <span>⧉</span></div><div>Переслати <span>➦</span></div><div>Закріпити <span>📌</span></div><div>Вибрати <span>☑</span></div><div>Видалити <span>🗑</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><h3>3 · Довге натискання</h3><p>Фон розмивається, повідомлення «спливає», над ним швидкі реакції, під ним меню дій. «Вибрати» — режим кількох повідомлень (видалити/переслати разом).</p></div>
+  </div>
+
+</div>
+<style>
+  .lhead .pill{height:32px;width:34px!important;font-size:12px}
+  .lhead .t{font-size:15px}
+  .lhead{top:10px}
+  .search{top:48px;height:28px;font-size:12px}
+  .folders{top:82px;font-size:11px}.folders span{padding:4px 10px}
+  .list{top:110px}
+  .row{padding:4px 12px;gap:9px}
+  .row .a{width:38px;height:38px;font-size:13px}
+  .row .a .on{width:9px;height:9px}
+  .row .m{padding-bottom:6px}
+  .row .l1{font-size:13px}.row .l1 small{font-size:10px}
+  .row .l2{font-size:11.5px;margin-top:0}
+  .badge{font-size:10px;padding:0 6px}
+  .tabs{height:46px;bottom:10px;left:30px;right:30px;font-size:9.5px}
+  .tabs div{padding:4px 12px}.tabs div b{font-size:15px}
+  .fab{width:42px;height:42px;font-size:16px;bottom:66px}
+</style>

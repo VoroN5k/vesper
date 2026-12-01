@@ -1,0 +1,89 @@
+<style>
+  .owls{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .ow{width:300px;border-radius:22px;padding:18px;color:#fff;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;
+      background:radial-gradient(120% 90% at 85% 0%,#3a2466 0%,#1a1233 55%,#0d0a1c 100%);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+  .ow .big{height:190px;display:flex;align-items:center;justify-content:center}
+  .uses{display:flex;gap:10px;justify-content:space-between;margin-top:12px}
+  .use{flex:1;border-radius:14px;background:rgba(255,255,255,.06);padding:8px 6px;text-align:center;font-size:10.5px;opacity:.9}
+  .use svg{display:block;margin:0 auto 4px}
+  .cap{margin-top:12px}.cap h3{margin:0 0 4px}.cap p{margin:0;font-size:13px;opacity:.78}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .bob{animation:bob 3.2s ease-in-out infinite}
+</style>
+
+<h2>Сова Vesper: який стиль?</h2>
+<p class="subtitle">Де житиме сова: порожні стани («тут ще нема чатів»), завантаження, екран Recovery Key («я стережу твій ключ»), помилки, вхід/реєстрація, іконка застосунку. Великі сови кліпають, щоб відчути характер.</p>
+
+<div class="owls">
+
+  <!-- A: line art -->
+  <div class="card" data-choice="a-line" onclick="toggleSelect(this)" style="background:none;border:none;padding:0">
+  <div class="ow">
+    <div class="big"><svg class="bob" width="170" height="170" viewBox="0 0 120 120" fill="none" stroke="#e9d5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M30 40 L36 22 L48 34 Q60 30 72 34 L84 22 L90 40"/>
+      <path d="M30 40 Q22 70 34 92 Q60 112 86 92 Q98 70 90 40"/>
+      <g class="eye"><circle cx="46" cy="52" r="11"/><circle cx="46" cy="52" r="3.5" fill="#ffcf7a" stroke="none"/></g>
+      <g class="eye"><circle cx="74" cy="52" r="11"/><circle cx="74" cy="52" r="3.5" fill="#ffcf7a" stroke="none"/></g>
+      <path d="M57 62 L60 68 L63 62"/>
+      <path d="M44 80 q4 4 8 0 M56 84 q4 4 8 0 M68 80 q4 4 8 0" opacity=".6"/>
+      <path d="M50 104 v6 M70 104 v6"/>
+      <path d="M98 16 l1.5 5 l5 1.5 l-5 1.5 l-1.5 5 l-1.5 -5 l-5 -1.5 l5 -1.5 z" stroke="#ffcf7a"/>
+    </svg></div>
+    <div class="uses">
+      <div class="use"><svg width="38" height="38" viewBox="0 0 120 120" fill="none" stroke="#e9d5ff" stroke-width="4"><path d="M30 40 L36 22 L48 34 Q60 30 72 34 L84 22 L90 40 Q98 70 86 92 Q60 112 34 92 Q22 70 30 40"/><circle cx="46" cy="52" r="11"/><circle cx="74" cy="52" r="11"/></svg>іконка</div>
+      <div class="use"><svg width="38" height="38" viewBox="0 0 120 120" fill="none" stroke="#e9d5ff" stroke-width="4"><path d="M30 40 L36 22 L48 34 Q60 30 72 34 L84 22 L90 40 Q98 70 86 92 Q60 112 34 92 Q22 70 30 40"/><path d="M36 52 h20 M64 52 h20"/></svg>спить (порожньо)</div>
+      <div class="use"><svg width="38" height="38" viewBox="0 0 120 120" fill="none" stroke="#e9d5ff" stroke-width="4"><path d="M30 40 L36 22 L48 34 Q60 30 72 34 L84 22 L90 40 Q98 70 86 92 Q60 112 34 92 Q22 70 30 40"/><circle cx="46" cy="52" r="11"/><circle cx="74" cy="52" r="11"/><rect x="48" y="74" width="24" height="18" rx="4" stroke="#ffcf7a"/></svg>з ключем</div>
+    </div>
+    <div class="cap"><h3>A · Лінійна</h3><p>Тонкий контур, як візерунок на шпалерах. Стримана, «дорослішає» разом із застосунком, добре виглядає маленькою.</p></div>
+  </div></div>
+
+  <!-- B: round cute flat -->
+  <div class="card" data-choice="b-round" onclick="toggleSelect(this)" style="background:none;border:none;padding:0">
+  <div class="ow">
+    <div class="big"><svg class="bob" width="170" height="170" viewBox="0 0 120 120">
+      <defs><linearGradient id="ob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d3fd8"/></linearGradient>
+      <linearGradient id="obb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde3c4"/><stop offset="1" stop-color="#ffb86b"/></linearGradient></defs>
+      <path d="M26 44 L30 18 L46 32 Q60 26 74 32 L90 18 L94 44 Q104 80 82 100 Q60 114 38 100 Q16 80 26 44 Z" fill="url(#ob)"/>
+      <ellipse cx="60" cy="86" rx="20" ry="18" fill="url(#obb)" opacity=".9"/>
+      <path d="M50 80 q4 3 8 0 M62 80 q4 3 8 0 M56 90 q4 3 8 0" stroke="#e8956a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <circle cx="44" cy="54" r="15" fill="#fff"/><circle cx="76" cy="54" r="15" fill="#fff"/>
+      <g class="eye"><circle cx="46" cy="55" r="7" fill="#1a1233"/><circle cx="48" cy="52" r="2.2" fill="#fff"/></g>
+      <g class="eye"><circle cx="74" cy="55" r="7" fill="#1a1233"/><circle cx="76" cy="52" r="2.2" fill="#fff"/></g>
+      <path d="M56 66 L60 73 L64 66 Z" fill="#ffb86b"/>
+      <ellipse cx="34" cy="68" rx="5" ry="3" fill="#ff7aa8" opacity=".55"/><ellipse cx="86" cy="68" rx="5" ry="3" fill="#ff7aa8" opacity=".55"/>
+      <path d="M48 104 v6 M54 104 v6 M66 104 v6 M72 104 v6" stroke="#ffb86b" stroke-width="3" stroke-linecap="round"/>
+    </svg></div>
+    <div class="uses">
+      <div class="use"><svg width="38" height="38" viewBox="0 0 120 120"><path d="M26 44 L30 18 L46 32 Q60 26 74 32 L90 18 L94 44 Q104 80 82 100 Q60 114 38 100 Q16 80 26 44 Z" fill="url(#ob)"/><circle cx="44" cy="54" r="15" fill="#fff"/><circle cx="76" cy="54" r="15" fill="#fff"/><circle cx="46" cy="55" r="7" fill="#1a1233"/><circle cx="74" cy="55" r="7" fill="#1a1233"/></svg>іконка</div>
+      <div class="use"><svg width="38" height="38" viewBox="0 0 120 120"><path d="M26 44 L30 18 L46 32 Q60 26 74 32 L90 18 L94 44 Q104 80 82 100 Q60 114 38 100 Q16 80 26 44 Z" fill="url(#ob)"/><path d="M34 56 q10 6 20 0 M66 56 q10 6 20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>спить (порожньо)</div>
+      <div class="use"><svg width="38" height="38" viewBox="0 0 120 120"><path d="M26 44 L30 18 L46 32 Q60 26 74 32 L90 18 L94 44 Q104 80 82 100 Q60 114 38 100 Q16 80 26 44 Z" fill="url(#ob)"/><circle cx="44" cy="54" r="15" fill="#fff"/><circle cx="76" cy="54" r="15" fill="#fff"/><circle cx="46" cy="55" r="7" fill="#1a1233"/><circle cx="74" cy="55" r="7" fill="#1a1233"/><rect x="46" y="76" width="28" height="22" rx="5" fill="#ffcf7a"/></svg>з ключем</div>
+    </div>
+    <div class="cap"><h3>B · Кругленька</h3><p>Пухка, з рум'янцем і великими очима. Найтепліша й наймиліша, у стилі стікерів. Найлегше робити емоції: радіє, спить, сумує, тримає ключ.</p></div>
+  </div></div>
+
+  <!-- C: geometric -->
+  <div class="card" data-choice="c-geo" onclick="toggleSelect(this)" style="background:none;border:none;padding:0">
+  <div class="ow">
+    <div class="big"><svg class="bob" width="170" height="170" viewBox="0 0 120 120">
+      <defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb86b"/><stop offset="1" stop-color="#ff6fa8"/></linearGradient></defs>
+      <polygon points="28,30 44,40 60,34 76,40 92,30 94,70 60,108 26,70" fill="#2c2250" stroke="#c084fc" stroke-width="1.5"/>
+      <polygon points="26,70 60,108 60,74" fill="#3a2a66"/>
+      <polygon points="94,70 60,108 60,74" fill="#463380"/>
+      <circle cx="45" cy="56" r="13" fill="url(#og)"/><circle cx="75" cy="56" r="13" fill="url(#og)"/>
+      <g class="eye"><circle cx="45" cy="56" r="5.5" fill="#0d0a1c"/></g>
+      <g class="eye"><circle cx="75" cy="56" r="5.5" fill="#0d0a1c"/></g>
+      <polygon points="55,68 65,68 60,78" fill="#ffcf7a"/>
+      <path d="M100 14 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z" fill="#ffcf7a"/>
+    </svg></div>
+    <div class="uses">
+      <div class="use"><svg width="38" height="38" viewBox="0 0 120 120"><polygon points="28,30 44,40 60,34 76,40 92,30 94,70 60,108 26,70" fill="#2c2250" stroke="#c084fc" stroke-width="3"/><circle cx="45" cy="56" r="13" fill="url(#og)"/><circle cx="75" cy="56" r="13" fill="url(#og)"/></svg>іконка</div>
+      <div class="use"><svg width="38" height="38" viewBox="0 0 120 120"><polygon points="28,30 44,40 60,34 76,40 92,30 94,70 60,108 26,70" fill="#2c2250" stroke="#c084fc" stroke-width="3"/><rect x="33" y="54" width="24" height="5" rx="2" fill="url(#og)"/><rect x="63" y="54" width="24" height="5" rx="2" fill="url(#og)"/></svg>спить (порожньо)</div>
+      <div class="use"><svg width="38" height="38" viewBox="0 0 120 120"><polygon points="28,30 44,40 60,34 76,40 92,30 94,70 60,108 26,70" fill="#2c2250" stroke="#c084fc" stroke-width="3"/><circle cx="45" cy="56" r="13" fill="url(#og)"/><circle cx="75" cy="56" r="13" fill="url(#og)"/><rect x="48" y="78" width="24" height="18" rx="3" fill="#ffcf7a"/></svg>з ключем</div>
+    </div>
+    <div class="cap"><h3>C · Геометрична</h3><p>Грані, як у кристалу, сяючі очі-«зорі» в кольорах акценту. Строга, «безпекова», схожа на логотип. Найменш мила.</p></div>
+  </div></div>
+
+</div>
+<p class="subtitle" style="text-align:center;margin-top:18px">Це ескізи стилю, а не фінальний малюнок. Обрану сову доведемо окремо: пози, емоції, іконка застосунку.</p>
