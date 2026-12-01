@@ -10,21 +10,34 @@ const NAV_EVENT = 'vesper:nav';
 const MARK = '__vesperNav';
 const PATH = '/chat';
 
+// True when the last screen change was a Back/Forward the browser already animated itself (iOS
+// Safari's edge swipe, Android's back gesture): the shell then skips its own slide, otherwise the
+// chat would slide out a second time. `hasUAVisualTransition` is Baseline 2026 (Safari 18+).
+let uaAnimated = false;
+
 function subscribe(cb: () => void) {
-    window.addEventListener('popstate', cb);
-    window.addEventListener(NAV_EVENT, cb);
+    const onChange = (e: Event) => {
+        uaAnimated = e instanceof PopStateEvent && (e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition === true;
+        cb();
+    };
+    window.addEventListener('popstate', onChange);
+    window.addEventListener(NAV_EVENT, onChange);
     return () => {
-        window.removeEventListener('popstate', cb);
-        window.removeEventListener(NAV_EVENT, cb);
+        window.removeEventListener('popstate', onChange);
+        window.removeEventListener(NAV_EVENT, onChange);
     };
 }
 
 const getSnapshot = () => window.location.search;
 const getServerSnapshot = () => '';
+const getUaAnimated = () => uaAnimated;
+const getServerUaAnimated = () => false;
 
 function write(method: 'pushState' | 'replaceState', next: NavState) {
-    const prev = window.history.state as Record<string, unknown> | null;
-    window.history[method]({ ...(prev ?? {}), [MARK]: true }, '', PATH + buildNavSearch(next));
+    // Only our mark: Next.js patches pushState/replaceState and adds its own router state itself.
+    // Copying its keys (__NA) makes Next skip syncing its URL, so a later router.refresh() (the
+    // language switch) would restore the stale URL and close the open screen.
+    window.history[method]({ [MARK]: true }, '', PATH + buildNavSearch(next));
     window.dispatchEvent(new Event(NAV_EVENT));
 }
 
@@ -33,8 +46,11 @@ export function useNavState(): {
     push: (next: NavState) => void;
     replace: (next: NavState) => void;
     back: () => void;
+    /** The last change was already animated by the browser: show it without our own transition. */
+    instant: boolean;
 } {
     const search = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+    const instant = useSyncExternalStore(subscribe, getUaAnimated, getServerUaAnimated);
     const nav = useMemo(() => parseNavState(search), [search]);
 
     // A deep link or reload (`/chat?c=5`) has no entries below it, so Back would leave the app.
@@ -57,5 +73,5 @@ export function useNavState(): {
     const replace = useCallback((next: NavState) => { write('replaceState', next); }, []);
     const back = useCallback(() => { window.history.back(); }, []);
 
-    return { nav, push, replace, back };
+    return { nav, push, replace, back, instant };
 }

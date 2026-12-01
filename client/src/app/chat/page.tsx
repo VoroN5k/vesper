@@ -37,7 +37,7 @@ export default function ChatPage() {
     const socket = useSocket();
     const account = useAccount();
 
-    const { nav, push, replace, back } = useNavState();
+    const { nav, push, replace, back, instant } = useNavState();
     const isDesktop = useIsDesktop();
     // `user` defaults to null (never undefined), so the old "loaded" flag only ever
     // meant "mounted on the client"; derive it without an effect.
@@ -216,6 +216,7 @@ export default function ChatPage() {
                     onNavigate={(next, mode) => (mode === 'replace' ? replace : push)(next)}
                     onBack={back}
                     openConv={openConv}
+                    instant={instant}
                     pendingRequestsCount={pendingRequests.length}
                     unreadTotal={totalUnread}
                     renderChatList={() => (

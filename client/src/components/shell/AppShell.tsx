@@ -14,6 +14,8 @@ export interface AppShellProps {
     onNavigate: (next: NavState, mode?: 'push' | 'replace') => void;
     onBack: () => void;
     openConv: Conversation | null;
+    /** The browser already animated this Back/Forward (iOS swipe): change screens without sliding. */
+    instant?: boolean;
     pendingRequestsCount: number;
     unreadTotal: number;
     renderChatList: () => ReactNode;
@@ -26,6 +28,13 @@ export interface AppShellProps {
 // Motion tokens (spec §5.8): springs for things that move, short eases for fades.
 const SLIDE = { type: 'spring', stiffness: 380, damping: 38, mass: 0.9 } as const;
 const FADE = { duration: 0.18, ease: [0.4, 0, 0.2, 1] } as const;
+const NONE = { duration: 0 } as const;
+
+// The exit reads `instant` through AnimatePresence's `custom`: an exiting child keeps its old props.
+const CHAT_SLIDE = {
+    hidden: (instant: boolean) => ({ x: '100%', transition: instant ? NONE : SLIDE }),
+    shown: { x: 0, transition: SLIDE },
+};
 
 function TabScreen({ tab, render }: { tab: Tab; render: () => ReactNode }) {
     return (
@@ -41,7 +50,7 @@ function TabScreen({ tab, render }: { tab: Tab; render: () => ReactNode }) {
 
 export function AppShell(props: AppShellProps) {
     const {
-        nav, onNavigate, openConv, pendingRequestsCount, unreadTotal,
+        nav, onNavigate, openConv, instant = false, pendingRequestsCount, unreadTotal,
         renderChatList, renderContacts, renderSettings, renderChat, renderEmptyChat,
     } = props;
     const isDesktop = useIsDesktop();
@@ -84,7 +93,7 @@ export function AppShell(props: AppShellProps) {
                 {/* Tab layer: stays mounted under an open chat so its scroll position survives. */}
                 <motion.div className="absolute inset-0"
                             animate={chatOpen ? { x: '-25%', opacity: 0.6 } : { x: 0, opacity: 1 }}
-                            transition={SLIDE}
+                            transition={instant ? NONE : SLIDE}
                             inert={chatOpen}
                             aria-hidden={chatOpen || undefined}>
                     <TabScreen tab={nav.tab} render={renderTab} />
@@ -94,11 +103,11 @@ export function AppShell(props: AppShellProps) {
                     )}
                 </motion.div>
 
-                <AnimatePresence initial={false}>
+                <AnimatePresence initial={false} custom={instant}>
                     {chatOpen && lastConv && (
                         <motion.div key="chat" className="absolute inset-0 flex"
-                                    initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
-                                    transition={SLIDE}
+                                    variants={CHAT_SLIDE} custom={instant}
+                                    initial="hidden" animate="shown" exit="hidden"
                                     style={{ boxShadow: '-12px 0 32px rgba(0,0,0,0.35)' }}>
                             <Wallpaper />
                             <div className="relative flex-1 min-w-0 flex">{renderChat(lastConv)}</div>

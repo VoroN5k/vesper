@@ -38,11 +38,11 @@ function ListStub() {
     return <div>{useHeaderSlot()}CHAT LIST</div>;
 }
 
-function renderShell(nav: NavState, openConv: Conversation | null, onNavigate = vi.fn()) {
-    return render(
+function shell(nav: NavState, openConv: Conversation | null, onNavigate = vi.fn(), instant = false) {
+    return (
         <NextIntlClientProvider locale="en" messages={en}>
             <AppShell
-                nav={nav} onNavigate={onNavigate} onBack={vi.fn()} openConv={openConv}
+                nav={nav} onNavigate={onNavigate} onBack={vi.fn()} openConv={openConv} instant={instant}
                 pendingRequestsCount={0} unreadTotal={0}
                 renderChatList={() => <ListStub />}
                 renderContacts={() => <div>CONTACTS</div>}
@@ -50,8 +50,12 @@ function renderShell(nav: NavState, openConv: Conversation | null, onNavigate = 
                 renderChat={(c) => <div>CHAT {c.name}</div>}
                 renderEmptyChat={() => <div>EMPTY</div>}
             />
-        </NextIntlClientProvider>,
+        </NextIntlClientProvider>
     );
+}
+
+function renderShell(nav: NavState, openConv: Conversation | null, onNavigate = vi.fn()) {
+    return render(shell(nav, openConv, onNavigate));
 }
 
 describe('AppShell', () => {
@@ -126,6 +130,19 @@ describe('AppShell', () => {
         expect(localStorage.getItem('vesper-sidebar-width')).toBe('316');
         fireEvent.keyDown(handle, { key: 'ArrowLeft' });
         expect(handle.getAttribute('aria-valuenow')).toBe('300');
+    });
+
+    it('mobile Back keeps the chat on screen while it slides out', () => {
+        const view = renderShell({ tab: 'chats', convId: 5, section: null }, conv);
+        view.rerender(shell({ tab: 'chats', convId: null, section: null }, null));
+        expect(screen.queryByText('CHAT Bob')).not.toBeNull();
+    });
+
+    it('mobile Back the browser already animated (iOS swipe) removes the chat at once', async () => {
+        const view = renderShell({ tab: 'chats', convId: 5, section: null }, conv);
+        view.rerender(shell({ tab: 'chats', convId: null, section: null }, null, vi.fn(), true));
+        await act(async () => { await new Promise(r => setTimeout(r, 50)); });
+        expect(screen.queryByText('CHAT Bob')).toBeNull();
     });
 
     it('mobile settings tab shows settings', () => {

@@ -20,6 +20,8 @@ export const useConversations = (socket: Socket | null, activeConversationId?: n
     const [hasLoaded,     setHasLoaded]     = useState(false);
     const accessToken = useAuthStore((s) => s.accessToken);
     const currentUserId = useAuthStore((s) => s.user?.id);
+    const currentUserIdRef = useRef(currentUserId);
+    useEffect(() => { currentUserIdRef.current = currentUserId; }, [currentUserId]);
 
     const fetchInProgressRef = useRef(false);
 
@@ -186,6 +188,9 @@ export const useConversations = (socket: Socket | null, activeConversationId?: n
         };
 
         const onUserStatus = (data: { userId: number; isOnline: boolean }) => {
+            // The server also announces our own sockets (e.g. a reconnect after the tab slept). We are
+            // a member of every direct chat, so applying it would mark every partner online.
+            if (data.userId === currentUserIdRef.current) return;
             setConversations((prev) =>
                 prev.map((c) => {
                     if (c.type !== 'DIRECT') return c;
