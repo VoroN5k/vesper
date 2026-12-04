@@ -330,7 +330,7 @@ export function MessageItem(props: Readonly<MessageItemProps>) {
                                     ) : payload?.t === 'gif' ? (
                                         <GifBubble id={payload.id} />
                                     ) : msg.content && !isVoice ? (
-                                        <span className="text-[17px] md:text-[16px] leading-[1.3]"
+                                        <span className="msg-text leading-[1.3]"
                                               style={{ color: isMe ? '#fff' : 'var(--text-1)', marginTop: hasFile && !isImage ? '6px' : isImage ? '4px' : 0 }}>
                                             {isSearchOpen && searchQuery.trim().length >= 2
                                                 ? <HighlightText text={msg.content} query={searchQuery} />

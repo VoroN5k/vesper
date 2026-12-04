@@ -87,6 +87,9 @@ The user chose approach 1.
 - Only for messages the user sends from this device; incoming messages use a simple fade/slide-in. Reduced motion → plain fade.
 
 ### 5.6 Mascot: round owl
+
+> **Superseded 2026-12-04:** the round owl is dropped; the mascot is the living emblem owl, see
+> `2026-12-04-ui-part3-design.md` §5.6. The text below is kept for history.
 - Style B: plump, purple gradient body, cream belly with feather marks, big white eyes, blush, small orange beak and feet. Idle animations: blink, gentle bob.
 - Poses needed: default, sleeping (empty states), holding a key/lock (Recovery Key screen), sad (errors), happy (success, e.g. account ready), small mark for the app icon / PWA icons / favicon.
 - Drawn as inline SVG React components (no remote assets); the app icon PNGs are generated from the SVG.

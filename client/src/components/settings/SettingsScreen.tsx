@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useInstantNav } from '@/src/components/shell/instantNav';
 import { useAuthStore } from '@/src/store/useAuthStore';
-import { AppearancePicker } from '@/src/components/settings/AppearancePicker';
+import { AppearanceScreen } from '@/src/components/settings/AppearanceScreen';
 import { Avatar } from '@/src/components/chat/Avatar';
 import { LanguageSwitcher } from '@/src/components/ui/LanguageSwitcher';
 import api from '@/src/lib/axios';
@@ -15,7 +15,7 @@ import {
     ChevronRight, Check, Eye, EyeOff, Loader2, Languages,
     Monitor, Smartphone, Laptop, Globe,
     LogOut, AlertTriangle, X, Wifi, Clock, MapPin,
-    ShieldCheck, KeyRound, Camera, Bug, BellOff, BellRing, } from 'lucide-react';
+    ShieldCheck, KeyRound, Camera, Bug, BellOff, BellRing, Info, } from 'lucide-react';
 import { AvatarCropModal } from '@/src/components/chat/AvatarCropModal';
 import { BodyPortal } from '@/src/components/ui/BodyPortal';
 import { ReportButton } from '@/src/components/chat/ReportModal';
@@ -31,14 +31,10 @@ import { getApiErrorMessage } from '@/src/lib/errors';
 
 type SectionId = SettingsSection;
 
-const SECTION_TITLES: Record<SectionId, string> = {
-    status:        'Статус',
-    appearance:    'Вигляд та мова',
-    notifications: 'Сповіщення',
-    security:      'Безпека',
-    '2fa':         'Двофакторна аутентифікація',
-    devices:       'Пристрої',
-    account:       'Акаунт',
+/** Message key under settings.sections for each section title. */
+const SECTION_KEYS: Record<SectionId, string> = {
+    status: 'status', appearance: 'appearance', notifications: 'notifications', security: 'security',
+    '2fa': 'two_fa', devices: 'devices', account: 'account',
 };
 
 interface Session {
@@ -185,6 +181,7 @@ export interface SettingsScreenProps {
 
 export function SettingsScreen({ section, onOpenSection, onBack, onLogout, pushPermission, onTogglePush }: SettingsScreenProps) {
     const { user } = useAuthStore();
+    const tSections = useTranslations('settings.sections');
     // A Back the browser already animated (iOS swipe) changes screens without our slide.
     const instant = useInstantNav();
     // Keep the last section mounted while it slides out after Back.
@@ -225,7 +222,7 @@ export function SettingsScreen({ section, onOpenSection, onBack, onLogout, pushP
             >
                 {displaySection && (
                     <div className="min-h-full">
-                        <SubHeader title={SECTION_TITLES[displaySection]} onBack={onBack} />
+                        <SubHeader title={tSections(SECTION_KEYS[displaySection])} onBack={onBack} />
                         <div className="px-4 py-5 pb-28 space-y-5 max-w-2xl mx-auto">
                             <SectionContent section={displaySection} />
                         </div>
@@ -252,6 +249,8 @@ function MainPanel({
     onTogglePush?: () => void;
 }) {
     const t = useTranslations('settings.actions');
+    const tSections = useTranslations('settings.sections');
+    const router = useRouter();
     const slot = useHeaderSlot();
     const { setAuth, accessToken } = useAuthStore();
     const [showCrop, setShowCrop] = useState(false);
@@ -313,7 +312,7 @@ function MainPanel({
                         icon={<IconBadge className="bg-amber-400">
                             <span className="text-base leading-none">{user?.statusEmoji || '😶'}</span>
                         </IconBadge>}
-                        label="Статус"
+                        label={tSections('status')}
                         subtitle={user?.statusEmoji ? `Поточний: ${user.statusEmoji}` : 'Не встановлено'}
                         onClick={() => onNavigate('status')}
                     />
@@ -321,12 +320,12 @@ function MainPanel({
                         icon={<IconBadge className="bg-gradient-to-br from-violet-500 to-fuchsia-500">
                             <Palette size={17} />
                         </IconBadge>}
-                        label="Вигляд та мова"
+                        label={tSections('appearance')}
                         onClick={() => onNavigate('appearance')}
                     />
                     <SettingsRow
                         icon={<IconBadge className="bg-red-500"><Bell size={17} /></IconBadge>}
-                        label="Сповіщення"
+                        label={tSections('notifications')}
                         subtitle="Незабаром"
                         onClick={() => onNavigate('notifications')}
                     />
@@ -336,18 +335,18 @@ function MainPanel({
                 <SettingsGroup>
                     <SettingsRow
                         icon={<IconBadge className="bg-blue-500"><Lock size={17} /></IconBadge>}
-                        label="Безпека"
-                        subtitle="Пароль, Recovery Key"
+                        label={tSections('security')}
+                        subtitle="Пароль, код відновлення"
                         onClick={() => onNavigate('security')}
                     />
                     <SettingsRow
                         icon={<IconBadge className="bg-cyan-500"><ShieldCheck size={17} /></IconBadge>}
-                        label="Двофакторна аутентифікація"
+                        label={tSections('two_fa')}
                         onClick={() => onNavigate('2fa')}
                     />
                     <SettingsRow
                         icon={<IconBadge className="bg-emerald-500"><Monitor size={17} /></IconBadge>}
-                        label="Пристрої"
+                        label={tSections('devices')}
                         subtitle="Пристрої з ключами та активні сесії"
                         onClick={() => onNavigate('devices')}
                     />
@@ -357,8 +356,13 @@ function MainPanel({
                 <SettingsGroup>
                     <SettingsRow
                         icon={<IconBadge className="bg-slate-500"><UserCircle size={17} /></IconBadge>}
-                        label="Акаунт"
+                        label={tSections('account')}
                         onClick={() => onNavigate('account')}
+                    />
+                    <SettingsRow
+                        icon={<IconBadge className="bg-indigo-500"><Info size={17} /></IconBadge>}
+                        label={t('about')}
+                        onClick={() => router.push('/about')}
                     />
                 </SettingsGroup>
 
@@ -454,18 +458,19 @@ function StatusSection() {
 
 function AppearanceSection() {
     const t = useTranslations('appearance');
+    const tSettings = useTranslations('settings');
     const locale = useLocale();
 
     return (
         <>
             <SettingsGroup label={t('title')}>
-                <AppearancePicker />
+                <AppearanceScreen />
             </SettingsGroup>
 
-            <SettingsGroup label="Мова">
+            <SettingsGroup label={tSettings('language.title')}>
                 <div className="px-4 py-3.5 flex items-center justify-between">
                     <div>
-                        <p className="text-[15px] text-gray-900 dark:text-white/90">Мова інтерфейсу</p>
+                        <p className="text-[15px] text-gray-900 dark:text-white/90">{tSettings('language.label')}</p>
                         <p className="text-[13px] text-gray-400 dark:text-white/35 mt-0.5">
                             {locale === 'uk' ? 'Українська' : 'English'}
                         </p>

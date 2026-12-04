@@ -1,0 +1,108 @@
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}
+  @media (max-width:1100px){.g{grid-template-columns:1fr 1fr}}
+  .fr{position:relative;height:520px;border-radius:14px;overflow:hidden;font-family:Onest,system-ui,sans-serif;color:#f3f0ff;
+      background:radial-gradient(120% 90% at 80% 0%,#3b2a66 0%,#241a40 55%,#17122a 100%);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .fr .pat{position:absolute;inset:0}
+  .cap{font-size:13px;opacity:.78;margin:8px 2px 0;line-height:1.4}
+  .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:292px;background:#1f1b2b;border:1px solid rgba(255,255,255,.08);
+        border-radius:22px;padding:22px 20px 18px;box-shadow:0 24px 60px rgba(10,6,24,.45)}
+  .brand{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:12px}
+  .brand svg{width:26px;height:22px}.brand b{font:600 13px/1 Unbounded,sans-serif;letter-spacing:.08em}
+  h4{margin:0;text-align:center;font:600 19px/1.25 Onest,sans-serif}
+  .sub{text-align:center;color:rgba(243,240,255,.62);font-size:13px;margin:6px 0 14px;line-height:1.45}
+  label{display:block;font-size:12px;color:rgba(243,240,255,.6);margin:0 0 4px 4px}
+  .in{height:40px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);display:flex;align-items:center;padding:0 13px;font-size:14px;margin-bottom:9px}
+  .in .ph{color:rgba(243,240,255,.32)}
+  .hint{font-size:11.5px;color:rgba(243,240,255,.42);margin:-5px 0 9px 4px}
+  .lnk{color:#b9a2ff;font-size:13px}
+  .btn{height:42px;border-radius:999px;background:#8b5cf6;color:#fff;font-weight:600;font-size:14.5px;display:grid;place-items:center;margin-top:8px}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.14);font-weight:500}
+  .foot{text-align:center;font-size:12.5px;color:rgba(243,240,255,.6);margin-top:12px}
+  .chk{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:rgba(243,240,255,.62);margin:4px 0 4px}
+  .chk i{width:16px;height:16px;border-radius:5px;background:#8b5cf6;flex:none;display:grid;place-items:center;color:#fff;font-size:11px;font-style:normal}
+  .owl{display:grid;place-items:center;margin:0 auto 10px;width:96px;height:80px;
+       background:radial-gradient(circle at 50% 55%,rgba(139,92,246,.38),rgba(139,92,246,0) 66%)}
+  .owl svg{width:78px;height:68px}
+  .blk{animation:blink 5s infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  .code{font:500 16px/1.7 "JetBrains Mono",monospace;letter-spacing:.06em;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px 8px;margin:4px 0 10px}
+  .row{display:flex;gap:8px}.row .btn{flex:1;height:38px;font-size:13.5px;margin-top:0}
+  .warn{font-size:12px;line-height:1.45;color:rgba(243,240,255,.62);background:rgba(139,92,246,.10);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+  .qr{width:132px;height:132px;margin:2px auto 10px;border-radius:14px;background:#fff;padding:9px}
+  .qr div{width:100%;height:100%;background:
+     conic-gradient(from 90deg at 30% 30%,#17122a 25%,transparent 0) 0 0/22px 22px,
+     repeating-linear-gradient(90deg,#17122a 0 5px,transparent 5px 10px),
+     repeating-linear-gradient(0deg,transparent 0 4px,#fff 4px 9px);}
+  .otp{font:500 22px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-align:center;margin:2px 0 4px}
+  .timer{text-align:center;font-size:12px;color:rgba(243,240,255,.5);margin-bottom:6px}
+  .poses{display:flex;gap:26px;justify-content:center;margin:18px 0 4px;flex-wrap:wrap}
+  .pose{text-align:center;font-size:13px;opacity:.85}
+  .pose .b{width:96px;height:84px;border-radius:16px;background:#1f1b2b;border:1px solid rgba(255,255,255,.08);display:grid;place-items:center;margin-bottom:6px}
+  .pose svg{width:64px;height:56px}
+</style>
+
+<h2>Шлях від реєстрації до чату — у стилі застосунку, з совою</h2>
+<p class="subtitle">Усі картки однакові з входом і 2FA. Сова — голова емблеми, що «оживає» через очі. «Recovery Key» → «код відновлення». Моноширинний шрифт — лише для самого коду, щоб не плутати 0/O і 1/l.</p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="motif" fill="none" stroke="#fff" stroke-opacity=".10" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3">
+    <path d="M20 8 L22 16 L30 18 L22 20 L20 28 L18 20 L10 18 L18 16 Z"/><path d="M78 14 a12 12 0 1 0 12 16 a9 9 0 1 1 -12 -16 z"/>
+    <rect x="44" y="58" width="16" height="13" rx="3"/><path d="M47 58 v-4 a5 5 0 0 1 10 0 v4"/>
+    <path d="M96 64 q14 -16 4 -30 q-14 10 -4 30 z M96 64 l-6 8"/><circle cx="8" cy="62" r="1.4"/><circle cx="112" cy="96" r="1.4"/>
+    <path d="M30 96 l1 4 l4 1 l-4 1 l-1 4 l-1 -4 l-4 -1 l4 -1 z"/></g>
+  <pattern id="pw" width="120" height="120" patternUnits="userSpaceOnUse"><use href="#motif"/></pattern>
+</defs></svg>
+
+<div class="g" id="g"></div>
+
+<h3 style="margin-top:28px">Настрої сови</h3>
+<div class="poses" id="poses"></div>
+
+<script>
+(function(){
+  const HEAD='M1014,282L1041,298 1088,312 1135,298 1162,282 1145,323 1150,338 1147,349 1135,361 1111,375 1088,408 1065,375 1041,361 1029,349 1026,338 1031,323Z';
+  const BEAK='<path fill="#ffb84d" d="M1088,380L1097,388 1088,413 1079,388Z"/>';
+  const EYES={
+    idle:'<path class="blk" fill="#ffb86b" d="M1046,340L1076,356 1066,364Z"/><path class="blk" fill="#ffb86b" d="M1130,340L1100,356 1110,364Z"/>',
+    sleep:'<path d="M1044,350 L1074,358 M1132,350 L1102,358" stroke="#2a2142" stroke-width="7" stroke-linecap="round"/><text x="1150" y="300" fill="#b9a2ff" font-size="28" font-family="Onest">z</text>',
+    error:'<path d="M1046,340 L1074,352 1060,362Z M1130,340 L1102,352 1116,362Z" fill="#2a2142"/><path d="M1040,326 L1072,338 M1136,326 L1104,338" stroke="#2a2142" stroke-width="6" stroke-linecap="round"/>',
+    happy:'<path d="M1046,358 L1060,342 1074,358 M1102,358 L1116,342 1130,358" stroke="#2a2142" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  };
+  const owl=m=>`<div class="owl"><svg viewBox="1000 268 176 156"><path fill="#e0d5fa" d="${HEAD}"/>${EYES[m]}${BEAK}</svg></div>`;
+  const EMB='<svg viewBox="803 176 570 463"><path fill="#e0d5fa" d="M817,190L991,317 1013,363 1067,400 1088,451 1109,400 1163,363 1185,317 1359,190 1336,312 1204,379 1186,392 1314,346 1282,415 1161,434 1221,448 1176,483 1132,460 1150,506 1111,570 1088,625 1065,570 1026,506 1044,460 1000,483 955,448 1015,434 894,415 862,346 990,392 972,379 840,312Z"/><path fill="#e0d5fa" fill-rule="evenodd" d="'+HEAD.replace('Z','Z')+'M1038,330L1078,354 1085,382 1071,369 1066,362 1050,356ZM1138,330L1098,354 1091,382 1105,369 1110,362 1126,356Z"/>'+BEAK+'</svg>';
+  const brand=`<div class="brand">${EMB}<b>VESPER</b></div>`;
+  const screens=[
+    [`${brand}<h4>Створіть акаунт</h4><p class="sub">Займе хвилину</p>
+      <label>Ім'я</label><div class="in"><span class="ph">Як вас бачитимуть друзі</span></div>
+      <label>Email</label><div class="in">alice@example.test</div>
+      <label>Пароль</label><div class="in">••••••••••</div><div class="hint">Щонайменше 6 символів</div>
+      <div class="chk"><i>✓</i><span>Погоджуюсь з <span class="lnk" style="font-size:12px">умовами</span> і <span class="lnk" style="font-size:12px">політикою приватності</span></span></div>
+      <div class="btn">Створити акаунт</div><div class="foot">Вже є акаунт? <span class="lnk">Увійти</span></div>`,
+     '<b>1 · Реєстрація.</b> Один екран замість трьох кроків IDENTITY / CREDENTIALS / CONFIRM, без «cipher_agent_7». Друге поле пароля прибираємо — є «показати пароль».'],
+    [`${owl('sleep')}<h4>Перевірте пошту</h4><p class="sub">Ми надіслали лист на <b style="color:#f3f0ff">alice@example.test</b>.<br>Натисніть посилання в ньому — і повертайтеся сюди.</p>
+      <div class="btn ghost">Надіслати ще раз</div><div class="foot">Немає листа? Загляньте в «Спам».<br><span class="lnk">Назад до входу</span></div>`,
+     '<b>2 · Підтвердження пошти.</b> Сова «чекає» (дрімає), поки ви йдете в пошту.'],
+    [`${owl('idle')}<h4>Ваш код відновлення</h4><p class="sub">Якщо колись загубите всі свої пристрої, лише цей код поверне ваші повідомлення. Ми його не бачимо й відновити не зможемо.</p>
+      <div class="code">K7QF-2M9X-HB4T-W8ZD<br>5RNC-Q3JA-7PXE</div>
+      <div class="row"><div class="btn ghost">Копіювати</div><div class="btn ghost">Завантажити</div></div>
+      <div class="btn">Я зберіг код</div>`,
+     '<b>3 · Код відновлення.</b> Пояснення людською мовою; збережіть у менеджері паролів або на папері.'],
+    [`${owl('idle')}<h4>Перевіримо, що збережено</h4><p class="sub">Введіть код відновлення — так ми переконаємось, що він у вас є.</p>
+      <div class="in" style="font:500 14px 'JetBrains Mono',monospace;letter-spacing:.05em">K7QF-2M9X-HB4T-<span class="ph">····</span></div>
+      <div class="btn" style="opacity:.5">Продовжити</div><div class="foot"><span class="lnk">Показати код ще раз</span></div>`,
+     '<b>4 · Підтвердження коду.</b> Дефіси ставляться самі, регістр не важливий; помилку в символі підсвічуємо одразу.'],
+    [`${owl('idle')}<h4>Додайте цей пристрій</h4><p class="sub" style="margin-bottom:8px">На телефоні, де ви вже ввійшли: Налаштування → Пристрої → Додати пристрій. Відскануйте:</p>
+      <div class="qr"><div></div></div><div class="otp">K4TP-9XMR</div><div class="timer">Діє ще 42 с</div>
+      <div class="foot" style="margin-top:4px"><span class="lnk">Іншого пристрою немає — ввести код відновлення</span></div>`,
+     '<b>5 · Новий пристрій.</b> QR або короткий код з 8 символів; запасний шлях — код відновлення.'],
+    [`${owl('happy')}<h4>Усе готово</h4><p class="sub">Ваші розмови вже на цьому пристрої.</p>
+      <div class="btn">До чатів</div>`,
+     '<b>6 · Готово.</b> Короткий фінальний екран на 1 клік (або сам зникає за 2 с).'],
+  ];
+  document.getElementById('g').innerHTML=screens.map(([c,cap])=>`<div><div class="fr"><svg class="pat" width="100%" height="100%"><rect width="100%" height="100%" fill="url(#pw)"/></svg><div class="card">${c}</div></div><p class="cap">${cap}</p></div>`).join('');
+  const names={idle:'звичайна (кліпає)',sleep:'чекає / порожньо',error:'помилка',happy:'готово'};
+  document.getElementById('poses').innerHTML=Object.keys(EYES).map(k=>`<div class="pose"><div class="b"><svg viewBox="1000 268 176 156"><path fill="#e0d5fa" d="${HEAD}"/>${EYES[k]}${BEAK}</svg></div>${names[k]}</div>`).join('');
+})();
+</script>

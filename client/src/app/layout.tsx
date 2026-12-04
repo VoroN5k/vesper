@@ -8,6 +8,7 @@ import { AppearanceProvider } from '@/src/context/AppearanceProvider';
 import { APPEARANCE_BOOT_SCRIPT } from '@/src/lib/ui/appearanceBoot';
 import { SocketProvider } from '@/src/context/SocketContext';
 import AuthSync from '@/src/app/auth/AuthSync';
+import { jetbrainsMono, onest, unbounded } from '@/src/app/fonts';
 
 const inter = Inter({ subsets: ['latin', 'cyrillic'] });
 
@@ -37,12 +38,13 @@ export default async function RootLayout({
     const nonce    = (await headers()).get('x-nonce') ?? undefined;
 
     return (
-        <html lang={locale} className="dark" data-theme="dusk" data-wallpaper="pattern" suppressHydrationWarning>
+        <html lang={locale} className={`dark ${onest.variable} ${unbounded.variable} ${jetbrainsMono.variable}`} data-theme="dusk" data-wallpaper="pattern" suppressHydrationWarning>
         <head>
             <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-            <meta name="theme-color" content="#0d0a1c" />
+            <meta name="theme-color" content="#17122a" />
             <meta name="mobile-web-app-capable" content="yes" />
             <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+            <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
             <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png" />
             <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
             <script

@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { useAppearance } from '@/src/context/AppearanceProvider';
+import { useWallpaperPhoto } from '@/src/hooks/useWallpaperPhoto';
 
 // Positions (percent of the area) of the twinkling stars; fixed so the layout never jumps.
 const STARS: ReadonlyArray<{ x: number; y: number; s: number; d: number; delay: number }> = [
@@ -20,7 +21,10 @@ const STAR_PATH = 'M0 -1 L0.22 -0.22 L1 0 L0.22 0.22 L0 1 L-0.22 0.22 L-1 0 L-0.
 export function Wallpaper({ className }: { className?: string }) {
     const { appearance } = useAppearance();
     const patternId = `wp-${useId().replace(/:/g, '')}`;
-    const showSky = appearance.wallpaper !== 'plain';
+    const { url: photoUrl } = useWallpaperPhoto();
+    // The photo wallpaper without a stored photo (storage cleared, another browser) is the sky.
+    const showPhoto = appearance.wallpaper === 'photo' && !!photoUrl;
+    const showSky = appearance.wallpaper !== 'plain' && !showPhoto;
     const showPattern = appearance.wallpaper === 'pattern';
 
     return (
@@ -32,11 +36,20 @@ export function Wallpaper({ className }: { className?: string }) {
                     background: 'radial-gradient(120% 90% at 80% 0%, var(--sky-1) 0%, var(--sky-2) 55%, var(--sky-3) 100%)',
                 }} />
             )}
+            {showPhoto && (
+                <>
+                    {/* Kept on this device only; a blob: URL, never uploaded. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element -- local blob: URL, next/image cannot optimise it */}
+                    <img data-testid="wp-photo" src={photoUrl!} alt="" draggable={false}
+                         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <div style={{ position: 'absolute', inset: 0, background: 'var(--bg-base)', opacity: 0.35 }} />
+                </>
+            )}
             {showPattern && (
                 <svg data-testid="wp-pattern" width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
                     <defs>
                         <pattern id={patternId} width="120" height="120" patternUnits="userSpaceOnUse">
-                            <g fill="none" stroke="var(--pattern-stroke)" strokeOpacity="0.13" strokeWidth="1.3"
+                            <g fill="none" stroke="var(--pattern-stroke)" strokeOpacity="var(--pattern-opacity)" strokeWidth="1.3"
                                strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M20 8 L22 16 L30 18 L22 20 L20 28 L18 20 L10 18 L18 16 Z" />
                                 <path d="M78 14 a12 12 0 1 0 12 16 a9 9 0 1 1 -12 -16 z" />

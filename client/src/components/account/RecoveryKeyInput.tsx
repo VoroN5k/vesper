@@ -1,18 +1,19 @@
 'use client';
 
-import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import type { AccountState } from '@/src/lib/v4/accountSetup';
+import { AuthButton } from '@/src/components/auth/AuthButton';
+import { RecoveryCodeField } from './RecoveryCodeField';
 
-/** Unlocks this device with the Recovery Key (fallback when no own device can approve). */
+/** Unlocks this device with the recovery code (fallback when no own device can approve). */
 export function RecoveryKeyInput({ onUnlock }: Readonly<{ onUnlock: (input: string) => Promise<AccountState | 'bad_key' | 'typo'> }>) {
     const t = useTranslations('account');
     const [value, setValue] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const submit = async (e: React.FormEvent) => {
+    const submit = async (e: FormEvent) => {
         e.preventDefault();
         if (busy) return;
         setBusy(true);
@@ -26,18 +27,9 @@ export function RecoveryKeyInput({ onUnlock }: Readonly<{ onUnlock: (input: stri
     };
 
     return (
-        <form onSubmit={submit}>
-            <label className="block text-[13px] mb-2" style={{ color: 'var(--text-2)' }}>{t('rk_label')}</label>
-            <input value={value} onChange={(e) => setValue(e.target.value)} autoFocus spellCheck={false} autoComplete="off"
-                   placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
-                   className="w-full rounded-xl px-4 py-3 font-mono text-[14px] outline-none mb-2"
-                   style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)', color: 'var(--text-1)' }} />
-            {error && <p className="text-[12px] mb-2" style={{ color: 'var(--red)' }}>{error}</p>}
-            <button type="submit" disabled={busy || !value.trim()}
-                    className="w-full mt-2 py-2.5 rounded-xl text-[13px] font-semibold text-white cursor-pointer disabled:opacity-40"
-                    style={{ background: 'var(--accent)' }}>
-                {busy ? <Loader2 size={14} className="animate-spin inline" /> : t('rk_submit')}
-            </button>
+        <form method="post" onSubmit={submit} className="space-y-3" noValidate>
+            <RecoveryCodeField label={t('rk_label')} value={value} onChange={setValue} error={error} autoFocus />
+            <AuthButton type="submit" loading={busy} disabled={!value}>{t('rk_submit')}</AuthButton>
         </form>
     );
 }

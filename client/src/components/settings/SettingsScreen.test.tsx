@@ -6,7 +6,8 @@ import en from '@/messages/en.json';
 import { SettingsScreen } from './SettingsScreen';
 import { InstantNavContext } from '@/src/components/shell/instantNav';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push, replace: vi.fn() }) }));
 
 afterEach(cleanup);
 
@@ -30,6 +31,13 @@ function renderScreen(section: Section) {
 }
 
 describe('SettingsScreen', () => {
+    it('About Vesper opens the landing at /about', () => {
+        push.mockClear();
+        renderScreen(null);
+        fireEvent.click(screen.getByRole('button', { name: /About Vesper/ }));
+        expect(push).toHaveBeenCalledWith('/about');
+    });
+
     it('Back from a section keeps it on screen while it slides out', () => {
         const h = h0();
         const view = render(screenEl('status', h));
@@ -54,7 +62,7 @@ describe('SettingsScreen', () => {
 
     it('opening a section reports it', () => {
         const h = renderScreen(null);
-        fireEvent.click(screen.getByText('Пристрої'));
+        fireEvent.click(screen.getByText(en.settings.sections.devices));
         expect(h.onOpenSection).toHaveBeenCalledWith('devices');
     });
 
@@ -80,5 +88,15 @@ describe('SettingsScreen', () => {
         const back = within(header).getByRole('button', { name: en.chatHeader.back });
         expect(back.textContent).toBe('');
         expect(within(header).getByRole('heading').className).toContain('truncate');
+    });
+
+    it('section titles and rows follow the interface language', () => {
+        renderScreen('appearance');
+        expect(screen.getAllByText(en.settings.sections.appearance).length).toBeGreaterThan(0);
+        expect(screen.getByText(en.settings.language.label)).toBeTruthy();
+        cleanup();
+        renderScreen(null);
+        expect(screen.getByText(en.settings.sections.security)).toBeTruthy();
+        expect(screen.queryByText('Безпека')).toBeNull();
     });
 });

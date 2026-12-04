@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Check, Copy, Download, KeyRound, Loader2 } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Check, Copy, Download, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { AccountState } from '@/src/lib/v4/accountSetup';
+import { AuthButton } from '@/src/components/auth/AuthButton';
 import { AccountCard } from './AccountCard';
+import { RecoveryCodeField } from './RecoveryCodeField';
 
 type Pending = { recoveryKey: string; commit(retyped: string): Promise<AccountState | 'mismatch' | 'taken'> };
 
-/** First device of a new account: show the Recovery Key once, then require it retyped. */
+/** First device of a new account: show the recovery code once, then require it retyped. */
 export function SetupRecoveryKey({ onCreateKeys }: Readonly<{ onCreateKeys: () => Promise<Pending> }>) {
     const t = useTranslations('account');
     const [pending, setPending] = useState<Pending | null>(null);
@@ -42,7 +44,7 @@ export function SetupRecoveryKey({ onCreateKeys }: Readonly<{ onCreateKeys: () =
         URL.revokeObjectURL(url);
     };
 
-    const submit = async (e: React.FormEvent) => {
+    const submit = async (e: FormEvent) => {
         e.preventDefault();
         if (!pending || busy) return;
         setBusy(true);
@@ -54,54 +56,41 @@ export function SetupRecoveryKey({ onCreateKeys }: Readonly<{ onCreateKeys: () =
         else if (res === null || res.kind === 'error') setError(t('error_network'));
     };
 
-    return (
-        <AccountCard icon={<KeyRound size={18} style={{ color: 'var(--accent-bright)' }} />} title={t('setup_title')}>
-            {step === 'show' ? (
-                <>
-                    <p className="text-[13px] leading-relaxed mb-4" style={{ color: 'var(--text-2)' }}>{t('setup_body')}</p>
-                    <div className="rounded-xl px-4 py-3 mb-3 font-mono text-[15px] tracking-wider text-center select-all break-all"
-                         style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)', color: 'var(--text-1)' }}>
-                        {pending ? pending.recoveryKey : <Loader2 size={16} className="animate-spin inline" />}
-                    </div>
-                    <div className="flex gap-2 mb-5">
-                        <button type="button" onClick={copy} disabled={!pending}
-                                className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-[12px] cursor-pointer disabled:opacity-40"
-                                style={{ border: '1px solid var(--border)', color: 'var(--text-2)' }}>
-                            {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? t('copied') : t('copy')}
-                        </button>
-                        <button type="button" onClick={download} disabled={!pending}
-                                className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-[12px] cursor-pointer disabled:opacity-40"
-                                style={{ border: '1px solid var(--border)', color: 'var(--text-2)' }}>
-                            <Download size={13} /> {t('download')}
-                        </button>
-                    </div>
-                    <button type="button" onClick={() => setStep('retype')} disabled={!pending}
-                            className="w-full py-2.5 rounded-xl text-[13px] font-semibold text-white cursor-pointer disabled:opacity-40"
-                            style={{ background: 'var(--accent)' }}>
-                        {t('setup_saved')}
-                    </button>
-                </>
-            ) : (
-                <form onSubmit={submit}>
-                    <label className="block text-[13px] mb-2" style={{ color: 'var(--text-2)' }}>{t('setup_retype_label')}</label>
-                    <input value={retyped} onChange={(e) => setRetyped(e.target.value)} autoFocus spellCheck={false}
-                           autoComplete="off" className="w-full rounded-xl px-4 py-3 font-mono text-[14px] outline-none mb-2"
-                           style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)', color: 'var(--text-1)' }} />
-                    {error && <p className="text-[12px] mb-2" style={{ color: 'var(--red)' }}>{error}</p>}
-                    <div className="flex gap-2 mt-3">
-                        <button type="button" onClick={() => { setStep('show'); setError(null); }}
-                                className="py-2.5 px-4 rounded-xl text-[13px] cursor-pointer"
-                                style={{ color: 'var(--text-2)', border: '1px solid var(--border)' }}>
-                            {t('back')}
-                        </button>
-                        <button type="submit" disabled={busy || !retyped.trim()}
-                                className="flex-1 py-2.5 rounded-xl text-[13px] font-semibold text-white cursor-pointer disabled:opacity-40"
-                                style={{ background: 'var(--accent)' }}>
-                            {busy ? <Loader2 size={14} className="animate-spin inline" /> : t('continue')}
-                        </button>
-                    </div>
+    if (step === 'retype') {
+        return (
+            <AccountCard owl="idle" title={t('verify_title')}>
+                <form method="post" onSubmit={submit} className="space-y-3" noValidate>
+                    <RecoveryCodeField label={t('setup_retype_label')} value={retyped} onChange={setRetyped}
+                                       error={error} autoFocus />
+                    <AuthButton type="submit" loading={busy} disabled={!retyped}>{t('continue')}</AuthButton>
                 </form>
-            )}
+                <button type="button" onClick={() => { setStep('show'); setError(null); }}
+                        className="block mx-auto mt-3 text-[13px] cursor-pointer" style={{ color: 'var(--highlight)' }}>
+                    {t('show_again')}
+                </button>
+            </AccountCard>
+        );
+    }
+
+    return (
+        <AccountCard owl="idle" title={t('setup_title')}>
+            <p className="text-center text-[13.5px] leading-snug mb-4" style={{ color: 'var(--text-2)' }}>{t('setup_body')}</p>
+            <div className="rounded-[14px] px-3 py-3 mb-3 text-center" style={{ background: 'var(--bg-elevated)' }}>
+                {pending
+                    ? <p className="font-code text-[15px] tracking-[0.08em] select-all break-all" style={{ color: 'var(--text-1)' }}>{pending.recoveryKey}</p>
+                    : error
+                        ? <p role="alert" className="text-[13px]" style={{ color: 'var(--red)' }}>{error}</p>
+                        : <Loader2 size={16} className="animate-spin inline" />}
+            </div>
+            <div className="flex gap-2 mb-3">
+                <AuthButton type="button" variant="ghost" onClick={copy} disabled={!pending}>
+                    <span className="inline-flex items-center gap-1.5">{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? t('copied') : t('copy')}</span>
+                </AuthButton>
+                <AuthButton type="button" variant="ghost" onClick={download} disabled={!pending}>
+                    <span className="inline-flex items-center gap-1.5"><Download size={14} />{t('download')}</span>
+                </AuthButton>
+            </div>
+            <AuthButton type="button" onClick={() => setStep('retype')} disabled={!pending}>{t('setup_saved')}</AuthButton>
         </AccountCard>
     );
 }

@@ -148,6 +148,15 @@ describe('proxy security headers', () => {
         expect(res.headers.get(REPORT_ONLY)).toContain("'nonce-");
     });
 
+    it('serves /about to a signed-in visitor instead of redirecting', () => {
+        const res = proxy(new NextRequest('https://app.example.test/about', {
+            headers: { cookie: 'refreshToken=x' },
+        }));
+
+        expect(res.headers.get('location')).toBeNull();
+        expect(res.headers.get('x-middleware-next')).toBe('1');
+    });
+
     it('shows the landing page to a visitor without a session', () => {
         const res = proxy(new NextRequest('https://app.example.test/'));
 

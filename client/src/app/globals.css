@@ -23,6 +23,8 @@
     --red:    #ff6b8b;
     --amber:  #fbbf24;
 
+    --pattern-opacity: 0.13;
+
     --radius-xs: 6px;
     --radius-sm: 10px;
     --radius-md: 14px;
@@ -35,13 +37,15 @@
 
 /* Dusk ("Сутінки"), the default theme. */
 :root, html[data-theme="dusk"] {
-    --sky-1: #3a2466; --sky-2: #1a1233; --sky-3: #0d0a1c;
-    --bg-base:     #0d0a1c;
-    --bg-surface:  #140e26;
-    --bg-elevated: #1d1536;
-    --panel-bg:    rgba(20,14,38,0.92);
-    --glass-bg:    rgba(40,28,70,0.55);
-    --pattern-stroke: #c9a7ff;
+    --sky-1: #3b2a66; --sky-2: #241a40; --sky-3: #17122a;
+    --bg-base:     #17122a;
+    --bg-surface:  #1f1b2b;
+    --bg-elevated: #2a253a;
+    --panel-bg:    rgba(31,27,43,0.92);
+    --glass-bg:    rgba(42,36,64,0.6);
+    --glass-strong: rgba(31,27,43,0.88);
+    --pattern-stroke: #ffffff;
+    --pattern-opacity: 0.10;
 
     --accent:        #8b5cf6;
     --accent-bright: #c084fc;
@@ -50,16 +54,16 @@
     --border-accent: rgba(139,92,246,0.35);
     --bg-active:     rgba(139,92,246,0.14);
 
-    --bubble-mine: linear-gradient(135deg, #8b5cf6, #c084fc);
-    --bubble-them: rgba(44,34,74,0.92);
-    --msg-mine-bg:     rgba(139,92,246,0.85);
+    --bubble-mine: #7c5ce0;
+    --bubble-them: rgba(42,36,64,0.92);
+    --msg-mine-bg:     rgba(124,92,224,0.92);
     --msg-mine-border: rgba(192,132,252,0.35);
-    --msg-them-bg:     rgba(44,34,74,0.92);
+    --msg-them-bg:     rgba(42,36,64,0.92);
     --msg-them-border: rgba(255,255,255,0.06);
 
-    --star: linear-gradient(135deg, #ffb86b, #ff7aa8);
-    --star-solid: #ff7aa8;
-    --highlight: #ffcf7a;
+    --star: #8b5cf6;
+    --star-solid: #a78bfa;
+    --highlight: #b9a2ff;
 }
 
 /* Midnight ("Північ"). */
@@ -70,6 +74,7 @@ html[data-theme="midnight"] {
     --bg-elevated: #121c36;
     --panel-bg:    rgba(11,18,36,0.92);
     --glass-bg:    rgba(20,34,64,0.55);
+    --glass-strong: rgba(14,14,22,0.88);
     --pattern-stroke: #8fc6ff;
 
     --accent:        #2563eb;
@@ -99,6 +104,7 @@ html[data-theme="afterglow"] {
     --bg-elevated: #2a1528;
     --panel-bg:    rgba(28,14,27,0.92);
     --glass-bg:    rgba(60,26,44,0.55);
+    --glass-strong: rgba(14,14,22,0.88);
     --pattern-stroke: #ffb7a0;
 
     --accent:        #e11d74;
@@ -324,7 +330,7 @@ html, body {
 
 /* ─── Utilities ──────────────────────────────────────────────────────────── */
 .glass {
-    background: rgba(14,14,22,0.88);
+    background: var(--glass-strong);
     backdrop-filter: blur(20px) saturate(160%);
     -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
@@ -332,6 +338,10 @@ html, body {
 .badge-appear {
     animation: badgePop 300ms var(--ease-spring) both;
 }
+/* ─── Message text size (Settings → Appearance; --msg-scale set on <html>) ─── */
+.msg-text { font-size: calc(17px * var(--msg-scale, 1)); }
+@media (min-width: 768px) { .msg-text { font-size: calc(16px * var(--msg-scale, 1)); } }
+
 /* ─── Wallpaper twinkle ──────────────────────────────────────────────────── */
 @keyframes wp-twinkle {
     0%, 100% { opacity: 0.12; }
@@ -352,3 +362,44 @@ html, body {
 /* Horizontal chip rows scroll without a visible scrollbar. */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ─── Part-3 fonts and the living owl ───────────────────────────────────── */
+.font-onest    { font-family: var(--font-onest), system-ui, sans-serif; }
+.font-wordmark { font-family: var(--font-unbounded), var(--font-onest), sans-serif; font-weight: 600; letter-spacing: 0.08em; }
+.font-code     { font-family: var(--font-mono), ui-monospace, monospace; }
+.recovery-field input { font-family: var(--font-mono), ui-monospace, monospace; font-size: 13.5px; letter-spacing: .02em; }
+
+.owl-blink { animation: owl-blink 5s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes owl-blink {
+    0%, 93%, 100% { transform: scaleY(1); }
+    96%           { transform: scaleY(0.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .owl-blink { animation: none; }
+}
+
+/* Digit cells: focus ring and a short shake on a wrong code. */
+.digit-cell:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-dim); }
+.digit-shake { animation: digit-shake 360ms ease-in-out; }
+@keyframes digit-shake {
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .digit-shake { animation: none; }
+}
+
+/* Sign-in card and inputs (part 3). */
+.auth-card {
+    background: var(--bg-surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 24px 60px rgba(10,6,24,0.45);
+}
+.auth-input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.10);
+    color: var(--text-1);
+    transition: border-color 150ms, box-shadow 150ms;
+}
+.auth-input::placeholder { color: var(--text-3); }
+.auth-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }

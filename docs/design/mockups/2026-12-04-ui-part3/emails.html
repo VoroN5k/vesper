@@ -1,0 +1,54 @@
+<style>
+  .eg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:14px}
+  @media (max-width:1000px){.eg{grid-template-columns:1fr}}
+  .client{border-radius:12px;overflow:hidden;background:#f2f1f6;color:#222;font-family:Arial,Helvetica,sans-serif}
+  .client.dark{background:#1b1b1f;color:#ddd}
+  .chead{padding:12px 16px;border-bottom:1px solid #0001;font-size:13px}
+  .client.dark .chead{border-color:#fff1}
+  .chead b{display:block;font-size:16px;margin-bottom:4px}
+  .chead span{opacity:.6}
+  .cbody{padding:22px 12px 26px}
+  .cap{font-size:13px;opacity:.78;margin:8px 2px 0;line-height:1.4}
+</style>
+
+<h2>Листи на пошту в стилі Vesper</h2>
+<p class="subtitle">Таблична верстка з інлайн-стилями (так листи коректно показують Gmail, Outlook, Apple Mail). Емблема вкладена в сам лист, а не підтягується з сервера: тоді нічий поштовий клієнт не «стукає» до нас, коли лист відкривають. Кожен лист має ще й звичайну текстову версію.</p>
+
+<div class="eg">
+  <div>
+    <div class="client"><div class="chead"><b>Підтвердіть пошту для Vesper</b><span>Vesper &lt;no-reply@…&gt; · до мене</span></div><div class="cbody" id="e1"></div></div>
+    <p class="cap"><b>1 · Підтвердження пошти</b> (у світлому Gmail). Зараз це англійське «Verify Your Email» і одне посилання.</p>
+  </div>
+  <div>
+    <div class="client dark"><div class="chead"><b>Новий пароль для Vesper</b><span>Vesper &lt;no-reply@…&gt; · до мене</span></div><div class="cbody" id="e2"></div></div>
+    <p class="cap"><b>2 · Скидання пароля</b> (у темному поштовику). Чесно каже, що повідомлення лишаться, а пристрої вийдуть з акаунта (так працює скидання зараз).</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  const EMB='<svg width="30" height="25" viewBox="803 176 570 463" style="vertical-align:middle"><path fill="#e0d5fa" d="M817,190L991,317 1013,363 1067,400 1088,451 1109,400 1163,363 1185,317 1359,190 1336,312 1204,379 1186,392 1314,346 1282,415 1161,434 1221,448 1176,483 1132,460 1150,506 1111,570 1088,625 1065,570 1026,506 1044,460 1000,483 955,448 1015,434 894,415 862,346 990,392 972,379 840,312Z"/><path fill="#e0d5fa" fill-rule="evenodd" d="M1014,282L1041,298 1088,312 1135,298 1162,282 1145,323 1150,338 1147,349 1135,361 1111,375 1088,408 1065,375 1041,361 1029,349 1026,338 1031,323ZM1038,330L1078,354 1085,382 1071,369 1066,362 1050,356ZM1138,330L1098,354 1091,382 1105,369 1110,362 1126,356Z"/><path fill="#ffb84d" d="M1088,380L1097,388 1088,413 1079,388Z"/></svg>';
+  const mail=(title,body,btn,note)=>`
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;border-collapse:separate">
+    <tr><td style="background:#17122a;background-image:radial-gradient(120% 80% at 85% 0%,#3b2a66,#241a40 55%,#17122a);border-radius:20px;padding:26px 22px 22px">
+      <div style="text-align:center;margin-bottom:18px">${EMB}<span style="font:700 14px Arial,sans-serif;letter-spacing:.14em;color:#f3f0ff;margin-left:8px;vertical-align:middle">VESPER</span></div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#1f1b2b;border:1px solid #ffffff14;border-radius:18px;padding:24px 22px;font-family:Arial,Helvetica,sans-serif;color:#f3f0ff">
+        <div style="font-size:21px;font-weight:700;margin-bottom:10px">${title}</div>
+        <div style="font-size:15px;line-height:1.55;color:#cfc9de">${body}</div>
+        <div style="text-align:center;margin:22px 0 18px"><span style="display:inline-block;background:#8b5cf6;color:#fff;font-weight:700;font-size:15px;padding:13px 30px;border-radius:999px">${btn}</span></div>
+        <div style="font-size:12.5px;line-height:1.5;color:#9a93b2">${note}</div>
+        <div style="font-size:12px;line-height:1.5;color:#7d7696;margin-top:12px;word-break:break-all">Кнопка не працює? Скопіюйте посилання:<br><span style="color:#b9a2ff">https://vesper…/api/auth/verify-email?token=…</span></div>
+      </td></tr></table>
+      <div style="text-align:center;font:12px/1.5 Arial,sans-serif;color:#9a93b2;margin-top:16px">Ми ніколи не просимо пароль чи код відновлення в листах.<br>Vesper · месенджер для своїх</div>
+    </td></tr>
+  </table>`;
+  document.getElementById('e1').innerHTML=mail('Підтвердіть пошту',
+    'Ви створили акаунт у Vesper з цією адресою. Натисніть кнопку — і можна заходити.',
+    'Підтвердити пошту',
+    'Посилання діє 24 години. Якщо акаунт створювали не ви — просто проігноруйте цей лист.');
+  document.getElementById('e2').innerHTML=mail('Новий пароль',
+    'Хтось (сподіваємось, ви) попросив скинути пароль до вашого акаунта. Повідомлення від цього не зникнуть, але всі ваші пристрої вийдуть з акаунта — на них просто увійдете з новим паролем.',
+    'Встановити новий пароль',
+    'Посилання діє 1 годину і спрацює лише один раз. Якщо ви нічого не просили — проігноруйте лист, пароль лишиться старим.');
+})();
+</script>

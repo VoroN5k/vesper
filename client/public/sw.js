@@ -1,6 +1,6 @@
 /* eslint-disable no-restricted-globals */
 
-const CACHE_NAME = 'vesper-v1';
+const CACHE_NAME = 'vesper-v2';
 const PRECACHE = ['/', '/chat', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -60,8 +60,8 @@ self.addEventListener('push', (event) => {
 
                 return self.registration.showNotification(payload.title ?? 'Новe повідомлення', {
                     body:      payload.body   ?? '',
-                    icon:      '/icon-192.png',
-                    badge:     '/icon-72.png',
+                    icon:      '/icons/icon-192.png',
+                    badge:     '/icons/badge-72.png',
                     // tag групує сповіщення від одного відправника
                     tag:       `chat-${payload.senderId ?? 'msg'}`,
                     renotify:  true,

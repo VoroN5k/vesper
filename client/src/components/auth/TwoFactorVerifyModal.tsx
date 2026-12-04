@@ -1,145 +1,82 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { ShieldCheck, Loader2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { X } from 'lucide-react';
+import { BodyPortal } from '@/src/components/ui/BodyPortal';
+import { Owl } from '@/src/components/ui/Owl';
+import { DigitCells } from './DigitCells';
+import { AuthButton } from './AuthButton';
 
 interface Props {
-    onVerify:  (code: string) => Promise<boolean>;
-    onCancel:  () => void;
-    title?:    string;
-    subtitle?: string;
+    /** Resolves false for a wrong code; the dialog then lets the person try again. */
+    onVerify: (code: string) => Promise<boolean>;
+    onCancel: () => void;
 }
 
-export function TwoFactorVerifyModal({ onVerify, onCancel, title, subtitle }: Props) {
-    const [digits,  setDigits]  = useState(['', '', '', '', '', '']);
+/** Second sign-in step: the 6-digit code from an authenticator app. */
+export function TwoFactorVerifyModal({ onVerify, onCancel }: Props) {
+    const t = useTranslations('auth.two_factor');
+    const [code, setCode] = useState('');
     const [loading, setLoading] = useState(false);
-    const [error,   setError]   = useState('');
-    const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+    const [error, setError] = useState('');
+    const [invalid, setInvalid] = useState(false);
+    // Bumped after a wrong code: remounts the cells so the first one gets focus again.
+    const [attempt, setAttempt] = useState(0);
 
-    useEffect(() => { inputRefs.current[0]?.focus(); }, []);
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onCancel]);
 
-    const handleDigit = (idx: number, val: string) => {
-        const clean = val.replace(/\D/g, '').slice(-1);
-        const next = [...digits];
-        next[idx] = clean;
-        setDigits(next);
-        setError('');
+    useEffect(() => {
+        if (!invalid) return;
+        const id = setTimeout(() => setInvalid(false), 600);
+        return () => clearTimeout(id);
+    }, [invalid]);
 
-        // Auto-advance
-        if (clean && idx < 5) inputRefs.current[idx + 1]?.focus();
-
-        // Auto-submit when all filled
-        if (clean && idx === 5 && next.every(d => d)) {
-            submitCode(next.join(''));
-        }
-    };
-
-    const handleKeyDown = (idx: number, e: React.KeyboardEvent) => {
-        if (e.key === 'Backspace' && !digits[idx] && idx > 0) {
-            const next = [...digits];
-            next[idx - 1] = '';
-            setDigits(next);
-            inputRefs.current[idx - 1]?.focus();
-        }
-    };
-
-    const handlePaste = (e: React.ClipboardEvent) => {
-        e.preventDefault();
-        const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-        if (pasted.length === 6) {
-            setDigits(pasted.split(''));
-            submitCode(pasted);
-        }
-    };
-
-    const submitCode = async (code: string) => {
+    const submit = async (value: string) => {
+        if (loading) return;
         setLoading(true);
         setError('');
-        const ok = await onVerify(code);
-        if (!ok) {
-            setError('Невірний код. Перевірте час на пристрої та спробуйте ще.');
-            setDigits(['', '', '', '', '', '']);
-            inputRefs.current[0]?.focus();
-        }
+        const ok = await onVerify(value);
         setLoading(false);
+        if (!ok) {
+            setError(t('invalid'));
+            setInvalid(true);
+            setCode('');
+            setAttempt(a => a + 1);
+        }
     };
 
-    const code = digits.join('');
-
     return (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-sm
-                            border border-slate-100 dark:border-slate-700 overflow-hidden">
-
-                {/* Header */}
-                <div className="bg-gradient-to-br from-violet-600 to-indigo-600 px-6 py-7 text-center relative">
-                    <button
-                        onClick={onCancel}
-                        className="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 hover:bg-white/20
-                                   text-white cursor-pointer transition-all"
-                    >
-                        <X size={14} />
+        <BodyPortal>
+            <div className="font-onest fixed inset-0 z-[300] flex items-center justify-center p-4 backdrop-blur-[3px]"
+                 style={{ background: 'rgba(23,18,42,0.3)', color: 'var(--text-1)' }}>
+                <div role="dialog" aria-modal="true" aria-labelledby="two-factor-title"
+                     className="auth-card relative w-full max-w-[340px] rounded-[22px] px-[22px] pt-7 pb-5 modal-enter">
+                    <button type="button" onClick={onCancel} aria-label={t('close')}
+                            className="absolute top-3.5 right-3.5 w-[30px] h-[30px] rounded-full flex items-center justify-center cursor-pointer"
+                            style={{ background: 'rgba(255,255,255,0.06)', color: 'var(--text-2)' }}>
+                        <X size={15} />
                     </button>
-                    <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-3">
-                        <ShieldCheck size={26} className="text-white" />
-                    </div>
-                    <h2 className="text-lg font-bold text-white">
-                        {title ?? 'Підтвердження двофакторної аутентифікації'}
-                    </h2>
-                    <p className="text-indigo-200 text-xs mt-1.5 leading-relaxed">
-                        {subtitle ?? 'Введіть 6-значний код з Google Authenticator'}
-                    </p>
-                </div>
-
-                <div className="p-6">
-                    {/* Digit inputs */}
-                    <div className="flex gap-2 justify-center mb-5" onPaste={handlePaste}>
-                        {digits.map((d, i) => (
-                            <input
-                                key={i}
-                                ref={el => { inputRefs.current[i] = el; }}
-                                type="text"
-                                inputMode="numeric"
-                                maxLength={1}
-                                value={d}
-                                onChange={e => handleDigit(i, e.target.value)}
-                                onKeyDown={e => handleKeyDown(i, e)}
-                                disabled={loading}
-                                className={`w-11 h-14 text-center text-xl font-bold rounded-xl border-2 outline-none
-                                    transition-all select-none caret-transparent
-                                    dark:bg-slate-700 dark:text-slate-100
-                                    ${error
-                                    ? 'border-red-400 bg-red-50 dark:bg-red-900/20'
-                                    : d
-                                        ? 'border-violet-400 bg-violet-50 dark:bg-violet-900/20'
-                                        : 'border-slate-200 dark:border-slate-600 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 dark:focus:ring-violet-900/30'}`}
-                            />
-                        ))}
-                    </div>
-
-                    {error && (
-                        <p className="text-xs text-red-500 text-center mb-4 leading-relaxed">{error}</p>
-                    )}
-
-                    <button
-                        onClick={() => code.length === 6 && submitCode(code)}
-                        disabled={loading || code.length !== 6}
-                        className="w-full bg-violet-600 hover:bg-violet-700 disabled:opacity-50
-                                   disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl
-                                   transition-all flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                        {loading
-                            ? <><Loader2 size={16} className="animate-spin" />Перевірка...</>
-                            : <><ShieldCheck size={16} />Підтвердити</>
-                        }
+                    <Owl mood="idle" size={64} glow className="mx-auto mb-3" />
+                    <h2 id="two-factor-title" className="text-center text-[20px] font-semibold">{t('title')}</h2>
+                    <p className="text-center text-[13.5px] mt-1.5 mb-4 leading-snug" style={{ color: 'var(--text-2)' }}>{t('subtitle')}</p>
+                    <DigitCells key={attempt} value={code} onChange={v => { setCode(v); setError(''); }}
+                                onComplete={submit} invalid={invalid} disabled={loading} autoFocus ariaLabel={t('cells_label')} />
+                    {error && <p role="alert" className="text-center text-[12.5px] mt-3" style={{ color: 'var(--red)' }}>{error}</p>}
+                    <AuthButton type="button" className="mt-4" loading={loading}
+                                disabled={code.length < 6} onClick={() => submit(code)}>
+                        {loading ? t('checking') : t('submit')}
+                    </AuthButton>
+                    <button type="button" onClick={onCancel}
+                            className="block mx-auto mt-3 text-[13px] cursor-pointer" style={{ color: 'var(--highlight)' }}>
+                        {t('back')}
                     </button>
-
-                    <p className="text-xs text-slate-400 text-center mt-4 leading-relaxed">
-                        Відкрийте Google Authenticator та введіть поточний 6-значний код
-                        для облікового запису <span className="font-medium">Messenger</span>
-                    </p>
                 </div>
             </div>
-        </div>
+        </BodyPortal>
     );
 }

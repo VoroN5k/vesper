@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
-import { ShieldQuestion } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { ApproveDeviceDialog } from '@/src/components/settings/ApproveDeviceDialog';
+import { Owl } from '@/src/components/ui/Owl';
+import { AuthButton } from '@/src/components/auth/AuthButton';
 
 interface Request { id: string; userAgent: string | null; location: string | null; createdAt: string }
 
@@ -54,30 +55,24 @@ export function ApprovalPrompt({ socket, onApprove }: Readonly<{ socket: Socket 
         return <ApproveDeviceDialog presetId={request.id} onApprove={onApprove} onClose={() => setRequest(null)} />;
     }
     return (
-        <div className="fixed bottom-4 right-4 z-[90] w-[min(360px,calc(100vw-2rem))] rounded-2xl p-4 shadow-2xl"
-             style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-accent)' }}>
+        <div role="alertdialog" aria-labelledby="approval-prompt-title"
+             className="auth-card font-onest fixed bottom-4 right-4 z-[90] w-[min(360px,calc(100vw-2rem))] rounded-[22px] p-4">
             <div className="flex items-start gap-3">
-                <ShieldQuestion size={18} className="shrink-0 mt-0.5" style={{ color: 'var(--accent-bright)' }} />
+                <Owl mood="idle" size={40} className="shrink-0" />
                 <div className="min-w-0">
-                    <p className="text-[14px] font-semibold" style={{ color: 'var(--text-1)' }}>{t('prompt_title')}</p>
-                    <p className="text-[12px] mt-1 break-words" style={{ color: 'var(--text-2)' }}>
+                    <p id="approval-prompt-title" className="text-[15px] font-semibold" style={{ color: 'var(--text-1)' }}>{t('prompt_title')}</p>
+                    <p className="text-[12.5px] mt-1 break-words" style={{ color: 'var(--text-2)' }}>
                         {request.userAgent ?? '?'}
                     </p>
                     <p className="text-[12px]" style={{ color: 'var(--text-3)' }}>
                         {request.location ? `${request.location} · ` : ''}{new Date(request.createdAt).toLocaleString()}
                     </p>
-                    <p className="text-[11px] mt-2" style={{ color: 'var(--text-3)' }}>{t('prompt_hint')}</p>
+                    <p className="text-[12px] mt-2 leading-snug" style={{ color: 'var(--text-3)' }}>{t('prompt_hint')}</p>
                 </div>
             </div>
             <div className="flex gap-2 mt-3">
-                <button onClick={() => setApproving(true)}
-                        className="flex-1 py-2 rounded-xl text-[13px] font-semibold text-white cursor-pointer" style={{ background: 'var(--accent)' }}>
-                    {t('approve')}
-                </button>
-                <button onClick={() => setRequest(null)}
-                        className="flex-1 py-2 rounded-xl text-[13px] cursor-pointer" style={{ color: 'var(--text-2)', border: '1px solid var(--border)' }}>
-                    {t('not_me')}
-                </button>
+                <AuthButton type="button" variant="ghost" onClick={() => setRequest(null)}>{t('not_me')}</AuthButton>
+                <AuthButton type="button" onClick={() => setApproving(true)}>{t('approve')}</AuthButton>
             </div>
         </div>
     );

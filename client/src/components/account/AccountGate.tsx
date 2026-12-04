@@ -1,12 +1,13 @@
 'use client';
 
-import { Loader2, ShieldAlert } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { AccountState } from '@/src/lib/v4/accountSetup';
 import type { PendingApproval } from '@/src/lib/v4/approval';
 import { SetupRecoveryKey } from './SetupRecoveryKey';
 import { NeedsKeys } from './NeedsKeys';
 import { AccountCard } from './AccountCard';
+import { AuthButton } from '@/src/components/auth/AuthButton';
 
 type CreateKeys = () => Promise<{ recoveryKey: string; commit(retyped: string): Promise<AccountState | 'mismatch' | 'taken'> }>;
 
@@ -28,9 +29,9 @@ export function AccountGate(p: Readonly<Props>) {
 
     if (p.state.kind === 'loading' || p.state.kind === 'ready') {
         return (
-            <div className="flex-1 flex items-center justify-center" style={{ minHeight: '100dvh', background: 'var(--bg-base)' }}>
-                <Loader2 size={22} className="animate-spin" style={{ color: 'var(--accent)' }} />
-            </div>
+            <AccountCard owl="idle" title={t('loading')}>
+                <div className="flex justify-center py-2"><Loader2 size={18} className="animate-spin" style={{ color: 'var(--text-3)' }} /></div>
+            </AccountCard>
         );
     }
     if (p.state.kind === 'needs-setup') {
@@ -51,17 +52,11 @@ export function AccountGate(p: Readonly<Props>) {
         network: t('error_network'),
     }[p.state.reason];
     return (
-        <AccountCard icon={<ShieldAlert size={20} className="text-amber-400" />} title={t('error_title')}>
-            <p className="text-[13px] leading-relaxed" style={{ color: 'var(--text-2)' }}>{message}</p>
+        <AccountCard owl="error" title={t('error_title')}>
+            <p className="text-center text-[13.5px] leading-snug" style={{ color: 'var(--text-2)' }}>{message}</p>
             <div className="flex gap-2 mt-5">
-                <button onClick={p.onRetry} className="flex-1 py-2.5 rounded-xl text-[13px] font-semibold text-white cursor-pointer"
-                        style={{ background: 'var(--accent)' }}>
-                    {t('retry')}
-                </button>
-                <button onClick={p.onLogout} className="py-2.5 px-4 rounded-xl text-[13px] cursor-pointer"
-                        style={{ color: 'var(--text-2)', border: '1px solid var(--border)' }}>
-                    {t('logout')}
-                </button>
+                <AuthButton type="button" variant="ghost" onClick={p.onLogout}>{t('logout')}</AuthButton>
+                <AuthButton type="button" onClick={p.onRetry}>{t('retry')}</AuthButton>
             </div>
         </AccountCard>
     );

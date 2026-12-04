@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { EmptyChatList } from './EmptyChatList';
 import type { Socket } from 'socket.io-client';
 import { Archive, ArchiveRestore, ChevronDown, Lock, Pin, PinOff, Search, X } from 'lucide-react';
 import api from '@/src/lib/axios';
@@ -167,7 +168,7 @@ export function ChatListScreen(props: ChatListScreenProps) {
                     <>
                         {visible.map(row)}
                         {visible.length === 0 && !searching && (
-                            <p className="px-6 py-10 text-center text-[14px]" style={{ color: 'var(--text-3)' }}>{t('empty')}</p>
+                            <EmptyChatList />
                         )}
                         {searching && visible.length === 0 && (
                             <p className="px-4 py-3 text-[13px]" style={{ color: 'var(--text-3)' }}>{t('no_chats_found')}</p>

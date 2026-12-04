@@ -8,7 +8,7 @@
     "default_name": "Chat",
     "members_count": "{count} members",
     "unknown_user": "Unknown",
-    "publicChannelBadge": "Public channel — not end-to-end encrypted",
+    "publicChannelBadge": "Public channel, not end-to-end encrypted",
     "send_failed": "Could not encrypt this message. Your text is kept; try again.",
     "peer_no_devices": "This person hasn't finished setting up Vesper yet, so messages can't be encrypted for them.",
     "peer_key_changed": "{name}'s security key changed. Sending is stopped until this can be checked.",
@@ -23,8 +23,8 @@
     "forwarded": "Forwarded",
     "forward_failed": "Could not forward the message",
     "jump_latest": "Jump to latest",
-    "empty_title": "End-to-end encrypted",
-    "empty_body": "Select a conversation to begin"
+    "empty_title": "Pick a conversation",
+    "empty_body": "Direct chats and groups are end-to-end encrypted."
   },
   "status": {
     "online": "Online",
@@ -38,7 +38,7 @@
     "placeholder": "Write a message...",
     "placeholder_forward": "Add a comment before forwarding...",
     "channel_readonly": "Only admins can post in this channel",
-    "offline_banner": "No connection — messages will be sent automatically",
+    "offline_banner": "No connection. Messages will be sent automatically.",
     "reply_to": "Reply to: {name}",
     "typing_one": "is typing...",
     "typing_many": "are typing...",
@@ -229,81 +229,74 @@
   },
   "auth": {
     "login": {
-      "title": "Identification",
-      "subtitle": "Enter credentials to obtain access token",
-      "email_label": "Email / Identifier",
-      "password_label": "Password / Access Key",
-      "forgot": "RESET_PASSWORD →",
-      "submit": "Obtain Access",
-      "submitting": "Authenticating...",
-      "no_account": "No account?",
-      "register_link": "REGISTER_NEW_IDENTITY →",
-      "error_default": "Login failed",
-      "email_required": "Email is required",
-      "email_invalid": "Invalid format",
-      "password_required": "Password is required",
-      "mfa_title": "Two-factor verification",
-      "mfa_subtitle": "Enter the 6-digit code from your authenticator app"
+      "title": "Welcome back",
+      "subtitle": "Sign in to pick up your conversations",
+      "email_label": "Email",
+      "password_label": "Password",
+      "forgot": "Forgot password?",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "no_account": "No account yet?",
+      "register_link": "Create one",
+      "error_default": "Couldn't sign in. Please try again.",
+      "email_required": "Enter your email",
+      "email_invalid": "This address looks wrong",
+      "password_required": "Enter your password",
+      "verified": "Email confirmed. You can sign in now."
     },
     "register": {
-      "title": "Create Account",
-      "step_label": "Step {current} of {total}",
-      "step_identity": "IDENTITY",
-      "step_credentials": "CREDENTIALS",
-      "step_confirm": "CONFIRM",
-      "nickname_label": "Nickname / Alias",
-      "nickname_placeholder": "cipher_agent_7",
-      "nickname_hint": "min. 3 chars",
-      "nickname_required": "Nickname is required",
-      "nickname_min": "Minimum 3 characters",
-      "email_label": "Email / Identifier",
-      "email_placeholder": "agent@domain.com",
-      "email_required": "Email is required",
-      "email_invalid": "Invalid format",
-      "email_note": "Email is used only for account verification and recovery. Never shared with third parties.",
-      "password_label": "Password / Key",
-      "password_placeholder": "minimum 6 characters",
-      "password_hint": "min. 6 chars",
-      "password_required": "Password is required",
-      "password_min": "Minimum 6 characters",
-      "confirm_label": "Confirm Password",
-      "confirm_placeholder": "repeat password",
-      "confirm_required": "Password confirmation required",
-      "confirm_mismatch": "Passwords do not match",
-      "confirm_email_note": "A verification email will be sent after registration. Check your Spam folder.",
+      "title": "Create your account",
+      "subtitle": "Takes a minute",
+      "nickname_label": "Name",
+      "nickname_placeholder": "How friends will see you",
+      "nickname_required": "Enter a name",
+      "nickname_min": "At least 3 characters",
+      "email_label": "Email",
+      "email_placeholder": "you@example.com",
+      "email_required": "Enter your email",
+      "email_invalid": "This address looks wrong",
+      "password_label": "Password",
+      "password_hint": "At least 6 characters",
+      "password_required": "Enter a password",
+      "password_min": "At least 6 characters",
+      "confirm_label": "Repeat the password",
+      "confirm_required": "Repeat the password",
+      "confirm_mismatch": "The passwords don't match",
       "tos_agree": "I agree to the",
-      "tos_link": "Terms of Service and Privacy Policy",
-      "back": "← BACK",
-      "next": "NEXT_STEP",
-      "submit": "ACTIVATE_IDENTITY",
-      "submitting": "Registering...",
-      "error_default": "Registration failed",
+      "tos_link": "terms of use and privacy policy",
+      "submit": "Create account",
+      "submitting": "Creating…",
+      "error_default": "Couldn't create the account. Please try again.",
       "has_account": "Already have an account?",
-      "login_link": "AUTH_LOGIN →"
+      "login_link": "Sign in"
     },
     "forgot_password": {
-      "title": "Password Recovery",
-      "subtitle": "Enter your email to receive a reset link",
-      "email_label": "Email / Identifier",
-      "submit": "Send Reset Link",
-      "submitting": "Sending...",
-      "success": "Reset link sent. Check your inbox.",
-      "back_to_login": "Back to login",
-      "error_default": "Failed to send reset link"
+      "title": "Forgot your password?",
+      "subtitle": "Enter your account's email and we'll send a link to set a new password.",
+      "email_label": "Email",
+      "email_required": "Enter your email",
+      "submit": "Send the link",
+      "submitting": "Sending…",
+      "success": "If that account exists, the email is on its way. The link works for 1 hour.",
+      "back_to_login": "Back to sign in",
+      "error_default": "Couldn't send the link. Please try later."
     },
     "reset_password": {
-      "title": "Set New Password",
-      "subtitle": "Enter your new password",
-      "password_label": "New Password",
-      "confirm_label": "Confirm Password",
-      "submit": "Reset Password",
-      "submitting": "Resetting...",
-      "success": "Password updated successfully",
-      "back_to_login": "Back to login",
-      "error_default": "Failed to reset password",
-      "password_required": "Password is required",
-      "password_min": "Minimum 6 characters",
-      "confirm_mismatch": "Passwords do not match"
+      "title": "New password",
+      "subtitle": "After the change all your devices will be signed out. Sign in again and your messages will be there. A new device will need your recovery code.",
+      "password_label": "New password",
+      "confirm_label": "Repeat the password",
+      "submit": "Save password",
+      "submitting": "Saving…",
+      "success": "Password changed. Taking you to sign in.",
+      "back_to_login": "Back to sign in",
+      "error_default": "Couldn't change the password. The link may no longer work.",
+      "password_required": "Enter a password",
+      "password_min": "At least 6 characters",
+      "confirm_mismatch": "The passwords don't match",
+      "invalid_link": "This link doesn't work",
+      "invalid_body": "It is incomplete, expired or already used.",
+      "request_new": "Ask for a new link"
     },
     "setup_recovery": {
       "title": "Protect Your Keys",
@@ -322,75 +315,374 @@
       "confirm_mismatch": "PINs do not match"
     },
     "verify_pending": {
-      "title": "Check Your Email",
-      "subtitle": "We sent a verification link to {email}",
-      "resend": "Resend email",
-      "resending": "Sending...",
-      "resent": "Email sent!",
-      "back_to_login": "Back to login",
-      "spam_note": "Don't see it? Check your Spam folder."
+      "title": "Check your email",
+      "subtitle": "We sent an email to <b>{email}</b>. Open the link in it and come back here.",
+      "invalid_title": "This link no longer works",
+      "invalid_body": "It has expired or was already used. We'll send a new one.",
+      "email_label": "Email",
+      "resend": "Send again",
+      "resending": "Sending…",
+      "resent": "Email sent",
+      "cooldown": "You can send again in {seconds} s",
+      "error_default": "Couldn't send the email. Please try later.",
+      "back_to_login": "Back to sign in",
+      "spam_note": "No email? Check your spam folder."
+    },
+    "common": {
+      "show_password": "Show password",
+      "hide_password": "Hide password",
+      "brand_home": "Vesper home"
+    },
+    "two_factor": {
+      "title": "One more step",
+      "subtitle": "Enter the 6 digits from your authenticator app (for example, Google Authenticator)",
+      "cells_label": "Authenticator code",
+      "submit": "Confirm",
+      "checking": "Checking…",
+      "invalid": "That code didn't work. Check your phone's clock and try again.",
+      "back": "Back to sign in",
+      "close": "Close"
     }
   },
   "landing": {
-    "nav_features": "Features",
-    "nav_security": "Security",
-    "nav_protocol": "Protocol",
-    "nav_login": "Login",
-    "nav_register": "Register",
-    "badge": "Free · No ads · Open source",
-    "hero_title_1": "Talk freely.",
-    "hero_title_2": "Your words, only yours.",
-    "hero_desc": "An encrypted messenger where even we do not know what you are talking about.",
-    "hero_cta": "Try for free",
-    "stat_keys_label": "stored keys",
-    "protocol_label": "architecture",
-    "protocol_title": "Zero Trust Server",
-    "protocol_desc": "The server only sees encrypted packets. Your private keys are generated in the browser via the Web Crypto API and never transmitted over the network. Even we cannot read your messages.",
-    "protocol_item_1": "Key exchange via X25519",
-    "protocol_item_2": "Data encryption AES-256-GCM",
-    "protocol_item_3": "Local storage (IndexedDB)",
-    "destruct_label": "ephemeral",
-    "destruct_title": "Disappearing messages",
-    "destruct_desc": "Some conversations should leave no trace. Set a timer — and the message will vanish from both devices after reading.",
-    "features_label": "capabilities",
-    "features_title": "Everything you need for private communication",
-    "feature_e2e_title": "End-to-End Encryption",
-    "feature_e2e_desc": "Nobody — not even us — can read your messages.",
-    "feature_webrtc_title": "WebRTC Calls",
-    "feature_webrtc_desc": "Video and audio calls without any intermediary servers.",
-    "feature_groups_title": "Secure Groups",
-    "feature_groups_desc": "Team chats with the same level of protection.",
-    "feature_recovery_title": "Recovery PIN",
-    "feature_recovery_desc": "Restore access via PIN without sending keys to the server.",
-    "feature_channels_title": "Anonymous Channels",
-    "feature_channels_desc": "Public channels without collecting reader metadata.",
-    "feature_media_title": "Media Without Traces",
-    "feature_media_desc": "Photos, videos, and voice messages — under the same protection.",
-    "cta_label": "final",
-    "cta_title": "Privacy should not\nbe complicated.",
-    "cta_desc": "Registration takes a minute.\nYour data stays yours.",
-    "cta_button": "Create Account",
-    "footer_privacy": "Privacy",
-    "footer_github": "GitHub",
-    "footer_docs": "Documentation",
-    "lock_locked": "Protected",
-    "lock_verifying": "Connecting...",
-    "lock_secured": "Verified ✓",
-    "destruct_destroyed": "[ Message destroyed ]",
-    "destruct_read": "Read",
-    "hero_learn": "Learn more",
-    "trust_1": "E2E encryption",
-    "trust_2": "No data collection",
-    "trust_3": "Open source",
-    "how_title": "How it works",
-    "how_step1_title": "Sign up",
-    "how_step1_desc": "Encryption keys are generated right in your browser and never leave your device.",
-    "how_step2_title": "Chat",
-    "how_step2_desc": "Every message is encrypted before sending. The server only sees encrypted data.",
-    "how_step3_title": "Stay free",
-    "how_step3_desc": "Even we cannot read your messages. This is not a promise — it is mathematics.",
-    "pledge_title": "Your messages are yours.",
-    "pledge_sub": "We cannot read them. Not because we do not want to — but because we do not have the keys."
+    "meta": {
+      "title_about": "About Vesper"
+    },
+    "nav": {
+      "home": "Vesper",
+      "how": "How it works",
+      "features": "What it can do",
+      "know": "Good to know",
+      "login": "Sign in",
+      "register": "Create account",
+      "open_chats": "Open chats"
+    },
+    "cta": {
+      "register": "Create account →",
+      "login": "Sign in",
+      "open_chats": "Open chats →"
+    },
+    "hero": {
+      "badge": "A messenger for your people. No ads.",
+      "title_1": "Two people know.",
+      "title_2": "No one else will.",
+      "lead": "While a message travels to your friend, it looks like a jumble of symbols. Neither we nor anyone in between can read it. Only the two of you.",
+      "note": "Free. Works in the browser and installs on your phone like an app."
+    },
+    "demo": {
+      "contact": "Olya",
+      "online": "online",
+      "typing": "typing…",
+      "you_see": "what you see",
+      "server_sees": "what the server sees",
+      "from": "from",
+      "script": [
+        {
+          "who": "her",
+          "text": "8 pm by the metro? 🌙"
+        },
+        {
+          "who": "me",
+          "text": "yes, I'll be there"
+        },
+        {
+          "who": "her",
+          "text": "bring that book I told you about"
+        },
+        {
+          "who": "me",
+          "text": "already in my bag ✦"
+        },
+        {
+          "who": "her",
+          "text": "🎙 voice message · 0:07"
+        },
+        {
+          "who": "me",
+          "text": "haha, ok 😄"
+        }
+      ]
+    },
+    "how": {
+      "label": "How it works",
+      "title_1": "A regular messenger can read your chats.",
+      "title_2": "Vesper can't.",
+      "lead": "A message is locked on your phone and opened only on your friend's phone. In between, nobody can make sense of it, not even us.",
+      "peek": "👀 server reading",
+      "you": "You",
+      "server": "Server",
+      "friend": "Friend",
+      "plain_msg": "8 pm by the metro?",
+      "usual_tag": "Regular messenger",
+      "usual_title": "The company sees what you write.",
+      "usual": [
+        {
+          "t": "Your chats sit with them",
+          "d": "The company can open your conversations and hand them over if asked."
+        },
+        {
+          "t": "Groups aren't locked",
+          "d": "\"Secret\" chats, where they exist, work only one-to-one and on one phone."
+        },
+        {
+          "t": "You have to trust them",
+          "d": "You have no way to check who else is reading."
+        }
+      ],
+      "vesper_tag": "Vesper",
+      "vesper_title": "The server just passes it on. It can't read it.",
+      "vesper": [
+        {
+          "t": "Only you can read it",
+          "d": "Even if we wanted to look, there is nothing to make sense of."
+        },
+        {
+          "t": "Groups too",
+          "d": "Private chats and groups are locked the same way. On your phone and laptop at once."
+        },
+        {
+          "t": "A swap gets noticed",
+          "d": "If after your first conversation someone else suddenly shows up in your friend's place, Vesper notices and doesn't send the message. Checking at the very first contact is still to come."
+        }
+      ],
+      "band": "Don't take our word for it? The app's code is open, so you can look for yourself.",
+      "band_link": "Code on GitHub →"
+    },
+    "features": {
+      "label": "What it can do",
+      "title_1": "Everything you're used to.",
+      "title_2": "Except now it's really yours.",
+      "lead": "Chats, groups, voice messages, calls, stickers: no trade-offs in convenience. The only difference is who can read it.",
+      "marquee": [
+        "Private chats",
+        "Groups",
+        "Voice messages",
+        "Photos and videos",
+        "Files",
+        "Calls",
+        "Stickers and GIFs",
+        "Disappearing messages",
+        "Several devices",
+        "Reactions",
+        "Scheduled messages"
+      ],
+      "chats": {
+        "tag": "Chats and groups",
+        "title": "Like a regular messenger. Only yours.",
+        "body": "No \"secret modes\" to switch on. Everything is locked, from the first message.",
+        "list": [
+          "Voice, photos, videos and files",
+          "Reactions, replies, forwarding",
+          "Messages that disappear on their own",
+          "Scheduled messages"
+        ],
+        "rows": [
+          {
+            "a": "O",
+            "name": "Olya",
+            "time": "20:32",
+            "last": "Voice message",
+            "icon": "mic"
+          },
+          {
+            "a": "H",
+            "name": "Hiking in the Carpathians",
+            "time": "19:48",
+            "last": "Max: I'll bring the tent",
+            "unread": "3"
+          },
+          {
+            "a": "A",
+            "name": "Andriy",
+            "time": "18:05",
+            "last": "Photo",
+            "icon": "img"
+          },
+          {
+            "a": "F",
+            "name": "Family",
+            "time": "Tue",
+            "last": "Mum: are you there yet?"
+          },
+          {
+            "a": "S",
+            "name": "Saved",
+            "time": "Mon",
+            "last": "Tickets for 14 December"
+          }
+        ],
+        "today": "Today",
+        "found": "look what I found",
+        "secret": "door code 4521",
+        "gone": "Message disappeared"
+      },
+      "devices": {
+        "tag": "Several devices",
+        "title": "Phone and laptop together.",
+        "body": "You approve a new device from your old one. Your history moves over by itself, with no cloud copies anyone could read.",
+        "laptop": "Laptop",
+        "wants_in": "A new device wants to sign in",
+        "device": "Device",
+        "when": "When",
+        "just_now": "just now",
+        "decline": "Decline",
+        "approve": "Approve",
+        "phone": "Phone",
+        "waiting": "Waiting for approval…",
+        "moving": "Moving your history…",
+        "moved": "History moved",
+        "messages": "Messages",
+        "chats": "Chats",
+        "done": "Done"
+      },
+      "calls": {
+        "tag": "Calls",
+        "title": "Voice and video.",
+        "body": "A call is encrypted in transit, and its record lands in the chat, locked just like a message.",
+        "ask": "call me?",
+        "ended": "Call ended",
+        "outgoing": "Outgoing call"
+      }
+    },
+    "know": {
+      "label": "Good to know",
+      "title": "Short, with no small print.",
+      "items": [
+        {
+          "t": "Channels are open",
+          "d": "A channel is like a web page: anyone can read it, so we don't lock it."
+        },
+        {
+          "t": "We see that you talk",
+          "d": "The server knows who talks to whom and when. But not what they say."
+        },
+        {
+          "t": "Keep your recovery code",
+          "d": "You get a code when you sign up. If you lose all your devices, your old messages can't come back without it: we don't know it."
+        },
+        {
+          "t": "For your people",
+          "d": "Vesper is made for a small circle of friends, not for millions. No ads, no tracking."
+        }
+      ]
+    },
+    "deeper": {
+      "head": "for those who want to go deeper",
+      "title_1": "How it's built.",
+      "title_2": "No marketing.",
+      "lead": "Encryption lives in Rust code compiled to WebAssembly and runs right in the browser tab. We treat the server as potentially hostile and build the client to survive that.",
+      "flow": [
+        {
+          "t": "1 · Your device",
+          "d": "\"8 pm by the metro?\""
+        },
+        {
+          "t": "2 · Encryption",
+          "d": "AES-GCM, the message key via Double Ratchet"
+        },
+        {
+          "t": "3 · Server",
+          "d": ""
+        },
+        {
+          "t": "4 · Friend's device",
+          "d": "signature check and decryption"
+        },
+        {
+          "t": "5 · Friend",
+          "d": "\"8 pm by the metro?\""
+        }
+      ],
+      "stack": [
+        {
+          "n": "X3DH",
+          "d": "devices meet"
+        },
+        {
+          "n": "Double Ratchet",
+          "d": "private chats"
+        },
+        {
+          "n": "Sender Keys",
+          "d": "groups"
+        },
+        {
+          "n": "Ed25519 · X25519",
+          "d": "signatures and key exchange"
+        },
+        {
+          "n": "AES-256-GCM",
+          "d": "content and files"
+        },
+        {
+          "n": "Rust → WASM",
+          "d": "in a Web Worker"
+        }
+      ],
+      "sees_title": "The server sees",
+      "sees": [
+        {
+          "t": "who is in a chat with whom, and when messages were sent",
+          "n": ""
+        },
+        {
+          "t": "the size of messages and files",
+          "n": ""
+        },
+        {
+          "t": "how long a disappearing message will live",
+          "n": ""
+        },
+        {
+          "t": "reactions",
+          "n": "(emoji aren't encrypted yet)"
+        },
+        {
+          "t": "your list of devices and sign-in IPs",
+          "n": ""
+        },
+        {
+          "t": "channel content",
+          "n": "(channels are public)"
+        }
+      ],
+      "not_title": "The server doesn't see",
+      "not": [
+        {
+          "t": "the text of messages and edits",
+          "n": ""
+        },
+        {
+          "t": "photos, videos, files and their names",
+          "n": ""
+        },
+        {
+          "t": "voice messages, stickers, GIFs",
+          "n": ""
+        },
+        {
+          "t": "call records",
+          "n": ""
+        },
+        {
+          "t": "your keys",
+          "n": "(the backup is locked with a recovery code that only you have)"
+        }
+      ],
+      "link_architecture": "→ ARCHITECTURE.md",
+      "link_security": "→ SECURITY.md",
+      "link_code": "→ code on GitHub"
+    },
+    "final": {
+      "label": "Vesper · the evening star",
+      "title_1": "Your conversations.",
+      "title_2": "Nobody else's."
+    },
+    "footer": {
+      "copyright": "Vesper © 2026",
+      "security": "Security",
+      "license": "License"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -451,41 +743,61 @@
       "logout": "Log out",
       "logout_title": "Log out?",
       "logout_body": "This device keeps its keys.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "about": "About Vesper"
+    },
+    "sections": {
+      "status": "Status",
+      "appearance": "Appearance and language",
+      "notifications": "Notifications",
+      "security": "Security",
+      "two_fa": "Two-factor authentication",
+      "devices": "Devices",
+      "account": "Account"
+    },
+    "language": {
+      "title": "Language",
+      "label": "Interface language"
     }
   },
   "account": {
-    "setup_title": "Your Recovery Key",
-    "setup_body": "This key is the only way to read your messages on a new device when none of your devices is at hand. Save it somewhere safe (a password manager or paper). Vesper cannot recover it for you.",
+    "setup_title": "Your recovery code",
+    "setup_body": "If you ever lose all your devices, only this code brings your messages back. We can't see it and can't restore it.",
     "copy": "Copy",
     "copied": "Copied",
     "download": "Download",
-    "file_heading": "Vesper Recovery Key — keep it private. Anyone with this key and your account can read your messages.",
-    "setup_saved": "I've saved it",
-    "setup_retype_label": "Type your Recovery Key to confirm you saved it",
-    "setup_mismatch": "That does not match the key shown before.",
-    "setup_taken": "Another device has just set up this account. Approve this device from it or use its Recovery Key.",
-    "back": "Back",
+    "file_heading": "Vesper recovery code. Keep it private: anyone with this code and access to your account can read your messages.",
+    "setup_saved": "I've saved the code",
+    "setup_retype_label": "Enter the recovery code",
+    "setup_mismatch": "That doesn't match the code shown.",
+    "setup_taken": "Another device just set up this account. Add this device from it or enter its recovery code.",
     "continue": "Continue",
     "needs_keys_title": "Add this device",
-    "needs_keys_body": "Open Vesper on a device where you are already signed in, go to Settings → Devices → Approve a new device, and scan this QR code or type the code below.",
+    "needs_keys_body": "Open Vesper on a device where you're signed in: Settings → Devices → {button}. Scan the QR code or enter the code below.",
     "qr_alt": "Approval QR code",
     "code_label": "Code",
-    "expires_in": "Expires in {seconds} s",
-    "approval_failed": "Approval did not complete or expired.",
+    "expires_in": "Valid for {seconds} s",
+    "approval_failed": "Time ran out or the approval didn't finish.",
     "restart": "Start again",
-    "use_recovery_key": "I have no other device — use the Recovery Key",
-    "use_approval": "Approve from another device instead",
-    "rk_label": "Recovery Key",
+    "use_recovery_key": "No other device, enter the recovery code",
+    "use_approval": "Add from another device",
+    "rk_label": "Recovery code",
     "rk_submit": "Unlock",
-    "rk_typo": "This does not look like a valid Recovery Key — check for a typo.",
-    "rk_bad_key": "This Recovery Key does not unlock this account.",
-    "error_title": "Cannot open your account on this device",
-    "error_inconsistent": "The server says this account has devices but no Recovery Key. Vesper will not create new keys in this state. Try again later, or approve this device from one of your devices.",
-    "error_device_limit": "This account already has 10 devices. Remove one in Settings → Devices on another device, then try again.",
-    "error_network": "Could not reach the server. Check your connection and try again.",
+    "rk_typo": "This code looks mistyped. Check the characters.",
+    "rk_bad_key": "This code doesn't fit this account.",
+    "error_title": "Can't open your account",
+    "error_inconsistent": "The server says this account has devices but no recovery code. In that state Vesper won't create new keys. Try later or add this device from another of your devices.",
+    "error_device_limit": "This account already has 10 devices. Remove one in Settings → Devices on another device and try again.",
+    "error_network": "Couldn't reach the server. Check your connection and try again.",
     "retry": "Try again",
-    "logout": "Log out"
+    "logout": "Sign out",
+    "loading": "Opening your account…",
+    "rk_invalid_char": "That character isn't in the code",
+    "verify_title": "Let's check you saved it",
+    "show_again": "Show the code again",
+    "done_title": "All set",
+    "done_body": "Your conversations are on this device now.",
+    "done_cta": "Go to chats"
   },
   "devices": {
     "title": "Devices with your keys",
@@ -494,20 +806,20 @@
     "unnamed": "Unnamed device",
     "forget": "Forget device",
     "load_error": "Could not load devices.",
-    "approve_new": "Approve a new device",
+    "approve_new": "Add a device",
     "forget_this": "Log out and forget this device",
-    "forget_this_confirm": "This removes your keys and message cache from this browser and logs you out. To use it again you will need another device or your Recovery Key.",
+    "forget_this_confirm": "This removes your keys and message cache from this browser and signs you out. To use it again you will need another device or your recovery code.",
     "forget_confirm": "Forget this device? All your other sessions will end too and those devices will need to log in again. Keys and messages already on them stay.",
     "forget_hint": "Forgetting a device also ends all your other sessions.",
     "cancel": "Cancel",
-    "approve_title": "Approve a new device",
+    "approve_title": "Add a device",
     "close": "Close",
     "code_label": "Code shown on the new device",
     "scan": "Scan QR",
     "approve": "Approve",
     "type_code_instead": "Type the code instead",
     "no_pending": "No device is waiting for approval.",
-    "no_camera": "No camera available — type the code instead.",
+    "no_camera": "No camera available. Type the code instead.",
     "approved": "Done. The new device now has your keys.",
     "bad_code": "The code has a typo.",
     "not_found": "This request is gone or expired.",
@@ -518,24 +830,24 @@
     "not_me": "Not me"
   },
   "recovery": {
-    "title": "Recovery Key",
-    "new_key": "Create a new Recovery Key",
-    "explain": "The old key stops working once the new one is saved. If two-factor authentication is on, you will enter a current code when saving.",
-    "two_factor_placeholder": "2FA code (if enabled)",
+    "title": "Recovery code",
+    "new_key": "Create a new recovery code",
+    "explain": "Once the new code is saved, the old one stops working. If the phone code is on, you'll enter it when saving.",
+    "two_factor_placeholder": "Phone code (if enabled)",
     "generate": "Generate",
     "cancel": "Cancel",
-    "retype": "Type the new key to confirm you saved it",
-    "save": "Save new key",
-    "replaced": "New Recovery Key saved. The old one no longer works.",
+    "retype": "Enter the new code to confirm you saved it",
+    "save": "Save the new code",
+    "replaced": "New recovery code saved. The old one no longer works.",
     "done": "Done",
-    "mismatch": "That does not match the new key.",
-    "bad_2fa": "The 2FA code is missing or wrong. Try again.",
+    "mismatch": "That doesn't match the new code.",
+    "bad_2fa": "The phone code is missing or didn't work. Try again.",
     "error_network": "Could not reach the server.",
-    "saved_it": "I've saved it",
+    "saved_it": "I've saved the code",
     "back": "Back"
   },
   "appearance": {
-    "title": "Theme",
+    "title": "Appearance",
     "themeLabel": "Theme",
     "theme": {
       "dusk": "Dusk",
@@ -546,9 +858,37 @@
     "wallpaper": {
       "pattern": "Pattern",
       "sky": "Sky",
-      "plain": "Plain"
+      "plain": "Plain",
+      "photo": "Photo"
     },
-    "twinkle": "Twinkling stars on the wallpaper"
+    "twinkle": "Animated wallpaper (twinkling stars)",
+    "twinkleReduced": "Off because your system asks for reduced motion.",
+    "textSizeLabel": "Text size",
+    "textSize": {
+      "xs": "Smallest",
+      "s": "Small",
+      "m": "Default",
+      "l": "Large",
+      "xl": "Largest"
+    },
+    "textSample": "A",
+    "preview": {
+      "label": "Preview",
+      "name": "Alice",
+      "incoming": "can I change the theme?",
+      "outgoing": "yes, and the wallpaper too ✨"
+    },
+    "photo": {
+      "add": "Choose a photo",
+      "change": "Another photo",
+      "remove": "Remove photo",
+      "note": "The photo stays on this device and is never sent anywhere.",
+      "error": {
+        "type": "Only JPG, PNG or WebP work.",
+        "size": "The photo is too large (up to 15 MB).",
+        "decode": "Could not open this photo."
+      }
+    }
   },
   "shell": {
     "tabs": {
@@ -664,5 +1004,29 @@
     "other": "Choose another photo",
     "cancel": "Cancel",
     "save": "Save"
+  },
+  "twoFactor": {
+    "title": "Code from your phone",
+    "status_on": "On",
+    "status_off": "Off",
+    "enable": "Enable",
+    "disable": "Disable",
+    "step1_title": "Add Vesper to your authenticator app",
+    "step1_body": "Open Google Authenticator or a similar app, tap \"+\" and scan the QR code.",
+    "manual_key": "No camera? Enter the key by hand:",
+    "copy": "Copy the key",
+    "step2_title": "Enter the code it shows",
+    "cancel": "Cancel",
+    "disable_title": "Turn off the phone code",
+    "disable_body": "Enter the current code from the app and your password.",
+    "code_label": "Code from the app",
+    "password_label": "Password",
+    "password_placeholder": "Your password",
+    "enabled_ok": "Done, signing in now needs the code from your phone.",
+    "disabled_ok": "The phone code is off.",
+    "invalid_code": "That code didn't work. Try again.",
+    "error_generic": "Something went wrong. Please try again.",
+    "loading": "Loading…",
+    "note": "Even if someone learns your password, they can't sign in without the code from your phone."
   }
 }

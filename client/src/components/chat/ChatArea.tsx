@@ -3,7 +3,8 @@
 import React, {
     useState, useRef, useEffect, UIEvent, useCallback,
 } from 'react';
-import { ArrowDown, Lock, Globe } from 'lucide-react';
+import { ArrowDown, Globe } from 'lucide-react';
+import { EmptyChat } from './EmptyChat';
 import { useTranslations } from 'next-intl';
 
 import { useMessages }              from '@/src/hooks/useMessages';
@@ -437,16 +438,7 @@ export default function ChatArea({
 
     // ── Empty state ──────────────────────────────────────────────────────────────
     if (!conversation) {
-        return (
-            <div className="flex-1 flex flex-col items-center justify-center">
-                <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5"
-                     style={{ background: 'var(--accent-dim)', border: '1px solid var(--border-accent)', boxShadow: '0 0 32px var(--accent-glow)' }}>
-                    <Lock size={24} style={{ color: 'var(--accent-bright)' }} />
-                </div>
-                <p className="text-[15px] font-medium mb-2" style={{ color: 'var(--text-1)' }}>{tChat('empty_title')}</p>
-                <p className="text-[13px]" style={{ color: 'var(--text-3)' }}>{tChat('empty_body')}</p>
-            </div>
-        );
+        return <EmptyChat />;
     }
 
     return (

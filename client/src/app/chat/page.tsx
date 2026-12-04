@@ -30,6 +30,8 @@ import { IncomingCallModal }      from '@/src/components/call/IncomingCallModal'
 import { ActiveCallOverlay }      from '@/src/components/call/ActiveCallOverlay';
 import { useAccount }             from '@/src/hooks/useAccount';
 import { AccountGate }            from '@/src/components/account/AccountGate';
+import { AccountDone }            from '@/src/components/account/AccountDone';
+import { shouldShowDone }         from '@/src/lib/ui/accountDone';
 import { ApprovalPrompt }         from '@/src/components/account/ApprovalPrompt';
 import { useIsClient }           from '@/src/hooks/useIsClient';
 import {ReportButton} from "@/src/components/chat/ReportModal";
@@ -48,6 +50,9 @@ export default function ChatPage() {
     const isLoaded = useIsClient();
     const [showBanner,        setShowBanner]        = useState(false);
     const [serverWaking,      setServerWaking]      = useState(false);
+    // "All set" after the setup or new-device screens, once per page load (lib/ui/accountDone.ts).
+    const [seenGate,          setSeenGate]          = useState(false);
+    const [doneDismissed,     setDoneDismissed]     = useState(false);
 
     useEffect(() => {
         if (!_hasHydrated) return;
@@ -172,7 +177,13 @@ export default function ChatPage() {
 
     if (!isLoaded) return null;
 
-    // Until this device has the account keys (setup, approval or Recovery Key), show the
+    const gateKind = account.state.kind;
+    if (!seenGate && (gateKind === 'needs-setup' || gateKind === 'needs-keys')) setSeenGate(true);
+    if (shouldShowDone(seenGate, gateKind) && !doneDismissed) {
+        return <AccountDone onContinue={() => setDoneDismissed(true)} />;
+    }
+
+    // Until this device has the account keys (setup, approval or recovery code), show the
     // account screens instead of the chat (M2 design §8).
     if (account.state.kind !== 'ready') {
         return (

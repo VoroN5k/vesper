@@ -1,0 +1,140 @@
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px}
+  @media (max-width:1100px){.row3{grid-template-columns:1fr}}
+  .frame{position:relative;height:560px;border-radius:14px;overflow:hidden;font-family:Onest,system-ui,sans-serif;color:#f3f0ff;
+         background:radial-gradient(120% 90% at 80% 0%,#3b2a66 0%,#241a40 55%,#17122a 100%);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .frame .pat{position:absolute;inset:0}
+  .cap{font-size:13px;opacity:.75;margin:8px 2px 0}
+  .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;background:#1f1b2b;border:1px solid rgba(255,255,255,.08);
+        border-radius:22px;padding:24px 22px 20px;box-shadow:0 24px 60px rgba(10,6,24,.45)}
+  .brand{display:flex;align-items:center;gap:9px;justify-content:center;margin-bottom:16px}
+  .brand svg{width:30px;height:25px}
+  .brand b{font:600 15px/1 Unbounded,sans-serif;letter-spacing:.08em}
+  h4{margin:0;text-align:center;font:600 20px/1.2 Onest,sans-serif}
+  .sub{text-align:center;color:rgba(243,240,255,.6);font-size:13.5px;margin:6px 0 18px;line-height:1.4}
+  label{display:block;font-size:12.5px;color:rgba(243,240,255,.6);margin:0 0 5px 4px}
+  .in{height:44px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);display:flex;align-items:center;padding:0 14px;font-size:14.5px;margin-bottom:12px}
+  .in.f{border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+  .in .ph{color:rgba(243,240,255,.32)}
+  .lnk{color:#b9a2ff;font-size:13px}
+  .btn{height:44px;border-radius:999px;background:#8b5cf6;color:#fff;font-weight:600;font-size:15px;display:grid;place-items:center;margin-top:6px}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.14);color:#f3f0ff;font-weight:500}
+  .foot{text-align:center;font-size:13px;color:rgba(243,240,255,.6);margin-top:14px}
+  .dim{position:absolute;inset:0;background:rgba(23,18,42,.30);backdrop-filter:blur(3px)}
+  .owl{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+       background:radial-gradient(circle,rgba(139,92,246,.35),rgba(139,92,246,0) 70%)}
+  .owl svg{width:56px;height:46px}
+  .digits{display:flex;gap:7px;justify-content:center;margin:4px 0 14px}
+  .digits span{width:38px;height:48px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);display:grid;place-items:center;font-size:21px;font-weight:600}
+  .digits span.f{border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+  .digits i{width:8px}
+  .x{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.06);display:grid;place-items:center;color:rgba(243,240,255,.6);font-size:15px}
+  /* settings panel */
+  .panel{position:absolute;left:10px;top:10px;bottom:10px;width:330px;background:rgba(31,27,43,.92);border:1px solid rgba(255,255,255,.08);border-radius:22px;overflow:hidden}
+  .ph-hd{height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.06);font-weight:600;font-size:15px}
+  .sec{margin:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:14px}
+  .st{display:flex;align-items:center;gap:10px}
+  .ic{width:36px;height:36px;border-radius:12px;background:rgba(139,92,246,.16);display:grid;place-items:center;color:#b9a2ff}
+  .st b{display:block;font-size:14.5px}.st small{color:rgba(243,240,255,.6);font-size:12.5px}
+  .step{font-size:13px;font-weight:600;margin:14px 0 6px}
+  .stepd{font-size:12.5px;color:rgba(243,240,255,.6);line-height:1.4}
+  .qr{width:118px;height:118px;margin:10px auto;border-radius:12px;background:#fff;padding:8px}
+  .qr div{width:100%;height:100%;background:
+     conic-gradient(from 90deg at 30% 30%,#17122a 25%,transparent 0) 0 0/20px 20px,
+     repeating-linear-gradient(90deg,#17122a 0 6px,transparent 6px 11px),
+     repeating-linear-gradient(0deg,transparent 0 5px,#fff 5px 9px);}
+  .key{font-size:13px;letter-spacing:.12em;text-align:center;background:rgba(255,255,255,.05);border-radius:10px;padding:8px;margin-top:6px}
+  .note{font-size:12px;color:rgba(243,240,255,.45);margin:4px 14px;line-height:1.45}
+</style>
+
+<h2>Вхід і 2FA в стилі застосунку</h2>
+<p class="subtitle">Той самий фон, що в чаті (небо + білий візерунок), картки кольору панелей, фіолетова кнопка, емблема. Шрифт Onest, лише «VESPER» — Unbounded, як на лендингу. Тексти прості, без «Ідентифікація / Отримати доступ».</p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="emb" viewBox="803 176 570 463">
+      <path fill="#e0d5fa" d="M817,190L991,317 1013,363 1067,400 1088,451 1109,400 1163,363 1185,317 1359,190 1336,312 1204,379 1186,392 1314,346 1282,415 1161,434 1221,448 1176,483 1132,460 1150,506 1111,570 1088,625 1065,570 1026,506 1044,460 1000,483 955,448 1015,434 894,415 862,346 990,392 972,379 840,312Z"/>
+      <path fill="#e0d5fa" fill-rule="evenodd" d="M1014,282L1041,298 1088,312 1135,298 1162,282 1145,323 1150,338 1147,349 1135,361 1111,375 1088,408 1065,375 1041,361 1029,349 1026,338 1031,323ZM1038,330L1078,354 1085,382 1071,369 1066,362 1050,356ZM1138,330L1098,354 1091,382 1105,369 1110,362 1126,356Z"/>
+      <path fill="#ffb84d" d="M1088,380L1097,388 1088,413 1079,388Z"/>
+    </symbol>
+    <symbol id="head" viewBox="1005 270 166 150">
+      <path fill="#e0d5fa" fill-rule="evenodd" d="M1014,282L1041,298 1088,312 1135,298 1162,282 1145,323 1150,338 1147,349 1135,361 1111,375 1088,408 1065,375 1041,361 1029,349 1026,338 1031,323ZM1038,330L1078,354 1085,382 1071,369 1066,362 1050,356ZM1138,330L1098,354 1091,382 1105,369 1110,362 1126,356Z"/>
+      <path fill="#ffb84d" d="M1088,380L1097,388 1088,413 1079,388Z"/>
+    </symbol>
+    <g id="motif" fill="none" stroke="#fff" stroke-opacity=".10" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3">
+      <path d="M20 8 L22 16 L30 18 L22 20 L20 28 L18 20 L10 18 L18 16 Z"/>
+      <path d="M78 14 a12 12 0 1 0 12 16 a9 9 0 1 1 -12 -16 z"/>
+      <rect x="44" y="58" width="16" height="13" rx="3"/><path d="M47 58 v-4 a5 5 0 0 1 10 0 v4"/>
+      <path d="M96 64 q14 -16 4 -30 q-14 10 -4 30 z M96 64 l-6 8"/>
+      <circle cx="8" cy="62" r="1.4"/><circle cx="66" cy="20" r="1.2"/><circle cx="112" cy="96" r="1.4"/>
+      <path d="M30 96 l1 4 l4 1 l-4 1 l-1 4 l-1 -4 l-4 -1 l4 -1 z"/>
+    </g>
+    <pattern id="pw" width="120" height="120" patternUnits="userSpaceOnUse"><use href="#motif"/></pattern>
+  </defs>
+</svg>
+
+<div class="row3">
+  <div>
+    <div class="frame">
+      <svg class="pat" width="100%" height="100%"><rect width="100%" height="100%" fill="url(#pw)"/></svg>
+      <div class="card">
+        <div class="brand"><svg viewBox="803 176 570 463">
+      <path fill="#e0d5fa" d="M817,190L991,317 1013,363 1067,400 1088,451 1109,400 1163,363 1185,317 1359,190 1336,312 1204,379 1186,392 1314,346 1282,415 1161,434 1221,448 1176,483 1132,460 1150,506 1111,570 1088,625 1065,570 1026,506 1044,460 1000,483 955,448 1015,434 894,415 862,346 990,392 972,379 840,312Z"/>
+      <path fill="#e0d5fa" fill-rule="evenodd" d="M1014,282L1041,298 1088,312 1135,298 1162,282 1145,323 1150,338 1147,349 1135,361 1111,375 1088,408 1065,375 1041,361 1029,349 1026,338 1031,323ZM1038,330L1078,354 1085,382 1071,369 1066,362 1050,356ZM1138,330L1098,354 1091,382 1105,369 1110,362 1126,356Z"/>
+      <path fill="#ffb84d" d="M1088,380L1097,388 1088,413 1079,388Z"/>
+    </svg><b>VESPER</b></div>
+        <h4>З поверненням</h4>
+        <p class="sub">Увійдіть, щоб продовжити розмови</p>
+        <label>Email</label><div class="in">alice@example.test</div>
+        <label>Пароль</label><div class="in f"><span>••••••••</span></div>
+        <div style="text-align:right;margin:-4px 2px 10px"><span class="lnk">Забули пароль?</span></div>
+        <div class="btn">Увійти</div>
+        <div class="foot">Немає акаунта? <span class="lnk">Створити</span></div>
+      </div>
+    </div>
+    <p class="cap"><b>1 · Вхід.</b> Замість «Ідентифікація / Отримати доступ / СКИНУТИ_ПАРОЛЬ →». Реєстрація, «Забули пароль», «Перевірте пошту» — у тій самій картці.</p>
+  </div>
+
+  <div>
+    <div class="frame">
+      <svg class="pat" width="100%" height="100%"><rect width="100%" height="100%" fill="url(#pw)"/></svg>
+      <div class="dim"></div>
+      <div class="card" style="padding-top:26px">
+        <div class="x">✕</div>
+        <div class="owl"><svg viewBox="1005 270 166 150">
+      <path fill="#e0d5fa" fill-rule="evenodd" d="M1014,282L1041,298 1088,312 1135,298 1162,282 1145,323 1150,338 1147,349 1135,361 1111,375 1088,408 1065,375 1041,361 1029,349 1026,338 1031,323ZM1038,330L1078,354 1085,382 1071,369 1066,362 1050,356ZM1138,330L1098,354 1091,382 1105,369 1110,362 1126,356Z"/>
+      <path fill="#ffb84d" d="M1088,380L1097,388 1088,413 1079,388Z"/>
+    </svg></div>
+        <h4>Ще один крок</h4>
+        <p class="sub">Введіть 6 цифр із застосунку для кодів<br>(наприклад, Google Authenticator)</p>
+        <div class="digits"><span>4</span><span>8</span><span>1</span><i></i><span class="f">&nbsp;</span><span></span><span></span></div>
+        <div class="btn" style="opacity:.5">Підтвердити</div>
+        <div class="foot"><span class="lnk">Назад до входу</span></div>
+      </div>
+    </div>
+    <p class="cap"><b>2 · Код 2FA при вході.</b> Не біла картка, а така сама, як вхід. Голова совиної емблеми з легким світінням (потім — наша сова, що кліпає). Вставка 6 цифр одразу, автопідтвердження після шостої.</p>
+  </div>
+
+  <div>
+    <div class="frame">
+      <svg class="pat" width="100%" height="100%"><rect width="100%" height="100%" fill="url(#pw)"/></svg>
+      <div class="panel">
+        <div class="ph-hd"><span style="opacity:.7">←</span> Двофакторний вхід</div>
+        <div class="sec">
+          <div class="st"><div class="ic">🛡</div><div><b>Код із застосунку</b><small>Вимкнено</small></div></div>
+          <div class="step">1. Додайте Vesper у застосунок для кодів</div>
+          <div class="stepd">Відкрийте Google Authenticator або схожий, натисніть «+» і відскануйте:</div>
+          <div class="qr"><div></div></div>
+          <div class="stepd" style="text-align:center">або введіть ключ вручну</div>
+          <div class="key">JBSW Y3DP EHPK 3PXP</div>
+          <div class="step">2. Введіть код, який він показує</div>
+          <div class="digits" style="justify-content:flex-start;gap:5px;margin-bottom:10px"><span style="width:32px;height:40px;font-size:17px">2</span><span style="width:32px;height:40px"></span><span style="width:32px;height:40px"></span><i style="width:4px"></i><span style="width:32px;height:40px"></span><span style="width:32px;height:40px"></span><span style="width:32px;height:40px"></span></div>
+          <div style="display:flex;gap:8px"><div class="btn ghost" style="flex:1;height:38px;font-size:14px;margin:0">Скасувати</div><div class="btn" style="flex:1;height:38px;font-size:14px;margin:0">Увімкнути</div></div>
+        </div>
+        <p class="note">Навіть якщо хтось дізнається ваш пароль, без коду з телефону він не увійде.</p>
+      </div>
+    </div>
+    <p class="cap"><b>3 · Налаштування → Безпека → 2FA.</b> Без світлої теми й «Recovery PIN» (його вже нема). Ті самі клітинки для цифр, що й при вході.</p>
+  </div>
+</div>
